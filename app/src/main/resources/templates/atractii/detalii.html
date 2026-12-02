@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="${atractie.nume + ' | TravelGuide'}">
+        Atracție | TravelGuide
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="/" class="logo">Travel<span>Guide.</span></a>
+
+    <nav>
+        <a href="/">Acasă</a>
+        <a href="/orase">Destinații</a>
+        <a href="/atractii">Atracții</a>
+        <a href="/recenzii">Recenzii</a>
+    </nav>
+
+    <a href="/login" class="nav-button">Contul meu</a>
+
+</header>
+
+
+<main class="detail-page">
+
+    <a href="/atractii" class="back-link">
+        ← Înapoi la atracții
+    </a>
+
+
+    <!-- PREZENTAREA ATRACȚIEI -->
+
+    <section class="detail-hero">
+
+        <p class="eyebrow dark">DESCOPERĂ ROMÂNIA</p>
+
+        <p class="place-city"
+           th:text="${atractie.oras != null ? atractie.oras.nume : 'Destinație'}">
+            Oraș
+        </p>
+
+        <div class="detail-rating">
+
+            <strong th:text="${#numbers.formatDecimal(ratingMediu,1,1)}">
+                0.0
+            </strong>
+
+            ★
+
+            <span th:text="${'· ' + numarRecenzii + ' recenzii'}">
+                · 0 recenzii
+            </span>
+
+        </div>
+
+        <h1 th:text="${atractie.nume}">Atracție</h1>
+
+        <p class="detail-description"
+           th:text="${atractie.descriere}">
+            Descriere
+        </p>
+
+    </section>
+
+
+    <div class="detail-layout">
+
+        <section class="detail-main">
+
+
+            <!-- INFORMAȚII UTILE -->
+
+            <div class="info-panel">
+
+                <h2>Informații utile</h2>
+
+                <div class="info-grid">
+
+                    <div>
+                        <span>ADRESĂ</span>
+                        <strong th:text="${atractie.adresa != null ? atractie.adresa : 'Adresă nespecificată'}">
+                            Adresă
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>PROGRAM</span>
+                        <strong th:text="${atractie.program != null ? atractie.program : 'Verifică înainte de vizită'}">
+                            Program
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>PREȚ</span>
+                        <strong th:text="${atractie.pretIntrare != null ? atractie.pretIntrare + ' lei' : 'Nespecificat'}">
+                            Preț
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>ORAȘ</span>
+                        <strong th:text="${atractie.oras != null ? atractie.oras.nume : '-'}">
+                            Oraș
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- HARTĂ ȘI TRASEU -->
+
+            <div class="map-panel">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow dark">GĂSEȘTE DRUMUL</p>
+                        <h2>Locație și traseu</h2>
+                    </div>
+                </div>
+
+                <div id="place-map"
+                     th:attr="data-lat=${atractie.latitudine},
+                              data-lng=${atractie.longitudine},
+                              data-address=${atractie.adresa},
+                              data-city=${atractie.oras != null ? atractie.oras.nume : ''}">
+                </div>
+
+                <p class="map-hint" id="map-hint">
+                    Alege modul de deplasare pentru indicații către obiectiv.
+                </p>
+
+                <div class="route-actions">
+
+                    <a id="walk-route"
+                       class="route-button"
+                       target="_blank"
+                       rel="noopener">
+                        🚶 Pietonal
+                    </a>
+
+                    <a id="drive-route"
+                       class="route-button"
+                       target="_blank"
+                       rel="noopener">
+                        🚗 Mașină
+                    </a>
+
+                    <a id="transit-route"
+                       class="route-button"
+                       target="_blank"
+                       rel="noopener">
+                        🚌 Transport public
+                    </a>
+
+                    <a id="open-map"
+                       class="route-button secondary"
+                       target="_blank"
+                       rel="noopener">
+                        Deschide harta ↗
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUGESTII ȘI AVERTIZĂRI -->
+
+            <section class="reviews-panel" id="sugestii">
+
+                <div class="section-heading">
+
+                    <div>
+                        <p class="eyebrow dark">
+                            COMUNITATEA TRAVELGUIDE
+                        </p>
+
+                        <h2>Sugestii și avertizări de la alți călători</h2>
+                    </div>
+
+                </div>
+
+
+                <!-- MESAJE DE CONFIRMARE / EROARE -->
+
+                <div th:if="${mesajSucces}"
+                     class="empty-message"
+                     th:text="${mesajSucces}">
+                </div>
+
+                <div th:if="${mesajEroare}"
+                     class="empty-message"
+                     th:text="${mesajEroare}">
+                </div>
+
+
+                <!-- FORMULAR PUBLICARE -->
+
+                <div class="info-panel" th:if="${esteAutentificat}">
+
+                    <h2>Împărtășește experiența ta</h2>
+
+                    <p>
+                        Ai vizitat acest obiectiv? Ajută-i pe ceilalți
+                        călători cu o sugestie sau o avertizare.
+                    </p>
+
+                    <form th:action="@{/atractii/detalii/{id}/sugestii(id=${atractie.idAtractie})}"
+                          method="post">
+
+                        <div class="info-grid">
+
+                            <div>
+                                <label for="tip">
+                                    Tipul mesajului
+                                </label>
+
+                                <select id="tip"
+                                        name="tip"
+                                        required
+                                        style="width:100%; padding:12px; margin-top:8px;">
+
+                                    <option value="SUGESTIE">
+                                        Sugestie
+                                    </option>
+
+                                    <option value="AVERTIZARE">
+                                        Avertizare
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="titlu">
+                                    Titlul mesajului
+                                </label>
+
+                                <input type="text"
+                                       id="titlu"
+                                       name="titlu"
+                                       maxlength="150"
+                                       required
+                                       placeholder="Ex: Recomandare pentru parcare"
+                                       style="width:100%; padding:12px; margin-top:8px;">
+                            </div>
+
+                        </div>
+
+                        <div style="margin-top:18px;">
+
+                            <label for="continut">
+                                Descriere
+                            </label>
+
+                            <textarea id="continut"
+                                      name="continut"
+                                      rows="4"
+                                      required
+                                      maxlength="2000"
+                                      placeholder="Scrie aici informațiile pe care vrei să le împărtășești..."
+                                      style="width:100%; padding:12px; margin-top:8px; resize:vertical;"></textarea>
+
+                        </div>
+
+                        <button type="submit"
+                                class="primary-button"
+                                style="margin-top:18px; border:none; cursor:pointer;">
+                            Publică mesajul
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- MESAJ PENTRU VIZITATORII NEAUTENTIFICAȚI -->
+
+                <div class="info-panel" th:unless="${esteAutentificat}">
+
+                    <h3>Ai o experiență de împărtășit?</h3>
+
+                    <p>
+                        Autentifică-te pentru a publica sugestii
+                        și avertizări pentru ceilalți călători.
+                    </p>
+
+                    <a href="/login" class="primary-button">
+                        Autentificare
+                    </a>
+
+                </div>
+
+
+                <!-- LISTA SUGESTIILOR -->
+
+                <div class="review-card"
+                     th:each="s : ${sugestii}"
+                     style="margin-top:20px;">
+
+                    <div class="review-top">
+
+                        <strong th:text="${s.titlu}">
+                            Titlul mesajului
+                        </strong>
+
+                        <span class="rating"
+                              th:if="${s.tip == 'SUGESTIE'}">
+                            <span class="badge-suggestion">
+                                💡 SUGESTIE
+                            </span>
+                        </span>
+
+                        <span class="rating"
+                              th:if="${s.tip == 'AVERTIZARE'}">
+                            <span class="badge-warning">
+                                ⚠️ AVERTIZARE
+                            </span>
+                        </span>
+
+                    </div>
+
+                    <p th:text="${s.continut}">
+                        Conținutul mesajului
+                    </p>
+
+                    <div class="review-top"
+                         style="margin-top:12px;">
+
+                        <small>
+                            Publicat de
+                            <strong th:text="${s.utilizator.nume}">
+                                Călător
+                            </strong>
+                        </small>
+
+                        <small th:text="${s.dataPublicarii != null ? #temporals.format(s.dataPublicarii, 'dd.MM.yyyy HH:mm') : 'Data indisponibilă'}">
+                            Data publicării
+                        </small>
+
+                    </div>
+
+
+                    <!-- ȘTERGERE: AUTOR SAU ADMINISTRATOR -->
+
+                    <form th:if="${esteAutentificat and (esteAdministrator or s.utilizator.email == emailAutentificat)}"
+                          th:action="@{/atractii/sugestii/sterge}"
+                          method="post"
+                          style="margin-top:12px;">
+
+                        <input type="hidden"
+                               name="idSugestie"
+                               th:value="${s.idSugestie}">
+
+                        <input type="hidden"
+                               name="idAtractie"
+                               th:value="${atractie.idAtractie}">
+
+                        <button type="submit"
+                                class="route-button secondary"
+                                onclick="return confirm('Sigur dorești să ștergi acest mesaj?');">
+                            Șterge mesajul
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- LISTĂ GOALĂ -->
+
+                <p class="empty-message"
+                   th:if="${#lists.isEmpty(sugestii)}">
+                    Nu există încă sugestii sau avertizări pentru această atracție.
+                    Fii primul care contribuie!
+                </p>
+
+            </section>
+
+
+            <!-- RECENZII -->
+
+            <section class="reviews-panel">
+
+                <div class="section-heading">
+
+                    <div>
+                        <p class="eyebrow dark">
+                            PĂRERILE COMUNITĂȚII
+                        </p>
+
+                        <h2>Recenzii de la călători</h2>
+                    </div>
+
+                    <a href="/recenzii/nou" class="text-link">
+                        Scrie o recenzie ↗
+                    </a>
+
+                </div>
+
+                <article class="review-card"
+                         th:each="r : ${recenzii}">
+
+                    <div class="review-top">
+
+                        <strong th:text="${r.utilizator != null ? r.utilizator.nume : 'Călător'}">
+                            Călător
+                        </strong>
+
+                        <span class="rating"
+                              th:text="${r.nota + ' / 5 ★'}">
+                            5 / 5 ★
+                        </span>
+
+                    </div>
+
+                    <p th:text="${r.comentariu}">
+                        Comentariu
+                    </p>
+
+                </article>
+
+                <p class="empty-message"
+                   th:if="${#lists.isEmpty(recenzii)}">
+                    Nu există încă recenzii. Împărtășește prima experiență!
+                </p>
+
+            </section>
+
+        </section>
+
+
+        <!-- PANOU LATERAL -->
+
+        <aside class="detail-aside">
+
+            <div class="aside-card">
+
+                <p class="eyebrow dark">
+                    PLANIFICĂ EXPERIENȚA
+                </p>
+
+                <h3>Pregătește-ți vizita.</h3>
+
+                <p>
+                    Verifică programul și costurile înainte de plecare.
+                    Informațiile pot fi actualizate de administratorii TravelGuide.
+                </p>
+
+                <a href="/orase" class="primary-button">
+                    Explorează orașele →
+                </a>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <a href="/" class="logo footer-logo">
+        Travel<span>Guide.</span>
+    </a>
+
+    <p>Descoperă locuri. Creează amintiri.</p>
+
+    <span>© 2026 TravelGuide</span>
+
+</footer>
+
+
+<!-- LEAFLET -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<!-- LOGICA HĂRȚII -->
+
+<script>
+
+    (() => {
+
+        const el = document.getElementById('place-map');
+
+        if (!el) return;
+
+        const lat = Number(el.dataset.lat);
+        const lng = Number(el.dataset.lng);
+
+        const address = [
+            el.dataset.address,
+            el.dataset.city,
+            'Romania'
+        ].filter(Boolean).join(', ');
+
+        const query = encodeURIComponent(address || 'Romania');
+
+        const walkButton = document.getElementById('walk-route');
+        const driveButton = document.getElementById('drive-route');
+        const transitButton = document.getElementById('transit-route');
+        const openMapButton = document.getElementById('open-map');
+
+        const hint = document.getElementById('map-hint');
+
+        const base =
+            'https://www.google.com/maps/dir/?api=1&destination=' + query;
+
+        walkButton.href = base + '&travelmode=walking';
+        driveButton.href = base + '&travelmode=driving';
+        transitButton.href = base + '&travelmode=transit';
+
+        openMapButton.href =
+            'https://www.google.com/maps/search/?api=1&query=' + query;
+
+
+        if (
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lng) ||
+            lat === 0 ||
+            lng === 0 ||
+            lat < -90 ||
+            lat > 90 ||
+            lng < -180 ||
+            lng > 180
+        ) {
+
+            el.innerHTML = `
+                <div class="map-placeholder">
+                    <strong>Coordonatele GPS nu sunt completate.</strong>
+                    <span>
+                        Verifică adresa obiectivului sau completează datele de localizare.
+                    </span>
+                </div>
+            `;
+
+            hint.textContent =
+                'Nu am putut identifica poziția exactă a acestui obiectiv.';
+
+            return;
+
+        }
+
+
+        const map = L.map('place-map').setView([lat, lng], 15);
+
+        L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                attribution: '&copy; OpenStreetMap'
+            }
+        ).addTo(map);
+
+
+        L.marker([lat, lng])
+            .addTo(map)
+            .bindPopup('Destinație: obiectiv turistic')
+            .openPopup();
+
+
+        let userMarker = null;
+        let routeLine = null;
+
+
+        hint.textContent =
+            'Selectează Pietonal sau Mașină pentru a calcula traseul de la locația ta.';
+
+
+        async function calculateRoute(mode) {
+
+            if (!navigator.geolocation) {
+
+                hint.textContent =
+                    'Browserul nu permite identificarea locației curente.';
+
+                return;
+
+            }
+
+
+            hint.textContent =
+                'Se identifică locația ta... Acceptă accesul solicitat de browser.';
+
+
+            navigator.geolocation.getCurrentPosition(
+
+                async function(position) {
+
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+
+                    hint.textContent = 'Se calculează traseul...';
+
+
+                    if (userMarker) {
+                        map.removeLayer(userMarker);
+                    }
+
+                    userMarker = L.marker([userLat, userLng])
+                        .addTo(map)
+                        .bindPopup('Locația ta');
+
+
+                    const profile = mode === 'walking'
+                        ? 'routed-foot'
+                        : 'routed-car';
+
+
+                    const url =
+                        `https://routing.openstreetmap.de/${profile}/route/v1/driving/` +
+                        `${userLng},${userLat};${lng},${lat}` +
+                        '?overview=full&geometries=geojson';
+
+
+                    try {
+
+                        const response = await fetch(url);
+
+                        if (!response.ok) {
+                            throw new Error('Serviciul de rutare nu a răspuns.');
+                        }
+
+                        const data = await response.json();
+
+                        if (!data.routes || data.routes.length === 0) {
+                            throw new Error('Nu a fost găsit un traseu.');
+                        }
+
+
+                        const route = data.routes[0];
+
+
+                        if (routeLine) {
+                            map.removeLayer(routeLine);
+                        }
+
+
+                        const coordinates =
+                            route.geometry.coordinates.map(point => [
+                                point[1],
+                                point[0]
+                            ]);
+
+
+                        routeLine = L.polyline(coordinates, {
+                            color: '#2878d0',
+                            weight: 5,
+                            opacity: 0.85
+                        }).addTo(map);
+
+
+                        map.fitBounds(routeLine.getBounds(), {
+                            padding: [35, 35]
+                        });
+
+
+                        const distanceKm =
+                            (route.distance / 1000).toFixed(1);
+
+                        const durationMinutes =
+                            Math.ceil(route.duration / 60);
+
+
+                        const modeName = mode === 'walking'
+                            ? 'Pietonal'
+                            : 'Cu mașina';
+
+
+                        hint.textContent =
+                            `${modeName}: ${distanceKm} km · aproximativ ${durationMinutes} minute.`;
+
+
+                    } catch (error) {
+
+                        console.error('Eroare traseu:', error);
+
+                        hint.textContent =
+                            'Nu am putut calcula traseul momentan. Încearcă din nou sau folosește Google Maps.';
+
+                    }
+
+                },
+
+
+                function(error) {
+
+                    if (error.code === 1) {
+
+                        hint.textContent =
+                            'Ai refuzat accesul la locație. Permite accesul din setările browserului pentru a calcula traseul.';
+
+                    } else if (error.code === 2) {
+
+                        hint.textContent =
+                            'Locația nu a putut fi identificată. Verifică GPS-ul sau conexiunea.';
+
+                    } else {
+
+                        hint.textContent =
+                            'Identificarea locației a expirat. Încearcă din nou.';
+
+                    }
+
+                },
+
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+
+            );
+
+        }
+
+
+        walkButton.addEventListener('click', function(event) {
+            event.preventDefault();
+            calculateRoute('walking');
+        });
+
+
+        driveButton.addEventListener('click', function(event) {
+            event.preventDefault();
+            calculateRoute('driving');
+        });
+
+
+    })();
+
+</script>
+
+</body>
+</html>

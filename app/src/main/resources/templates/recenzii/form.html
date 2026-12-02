@@ -1,63 +1,122 @@
 
 <!DOCTYPE html>
 <html lang="ro" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formular recenzie - TravelGuide</title>
+    <title>Formular recenzie | TravelGuide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
 
-<h1 th:text="${recenzie.idRecenzie == null ? 'Adaugă o recenzie' : 'Editează recenzia'}">
-    Formular recenzie
-</h1>
+<body class="review-form-page">
 
-<form th:action="@{/recenzii/salveaza}"
-      th:object="${recenzie}"
-      method="post">
+<header class="reviews-navbar">
+    <a th:href="@{/}" class="logo">Travel<span>Guide</span></a>
 
-    <input type="hidden" th:field="*{idRecenzie}">
+    <nav>
+        <a th:href="@{/}">Pagina principală</a>
+        <a th:href="@{/recenzii}">Recenzii</a>
+    </nav>
+</header>
 
-    <p>
-        <strong>Autor:</strong>
-        Autorul va fi preluat automat din contul autentificat.
-    </p>
+<main class="review-form-container">
 
-    <br>
+    <div class="review-form-heading">
+        <p class="reviews-eyebrow">EXPERIENȚA TA CONTEAZĂ</p>
 
-    <label>Atracție:</label>
-    <select th:field="*{atractie}" required>
-        <option value="">Selectează atracția</option>
-        <option th:each="atractie : ${atractii}"
-                th:value="${atractie.idAtractie}"
-                th:text="${atractie.nume}">
-        </option>
-    </select>
+        <h1 th:text="${recenzie.idRecenzie == null
+            ? 'Împărtășește experiența ta.'
+            : 'Editează recenzia.'}">
+            Împărtășește experiența ta.
+        </h1>
 
-    <br><br>
+        <p>
+            Povestește-ne despre locul vizitat și ajută-i pe ceilalți
+            să descopere destinații minunate.
+        </p>
+    </div>
 
-    <label>Notă (1-5):</label>
-    <input type="number"
-           th:field="*{nota}"
-           min="1"
-           max="5"
-           required>
+    <section class="review-form-card">
 
-    <br><br>
+        <div class="review-author-info">
+            <div class="review-author-icon">✧</div>
+            <div>
+                <strong>Recenzia ta</strong>
+                <p>Autorul va fi preluat automat din contul autentificat.</p>
+            </div>
+        </div>
 
-    <label>Comentariu:</label>
-    <textarea th:field="*{comentariu}"
-              required></textarea>
+        <form th:action="@{/recenzii/salveaza}"
+              th:object="${recenzie}"
+              method="post"
+              class="review-form">
 
-    <br><br>
+            <input type="hidden" th:field="*{idRecenzie}">
 
-    <button type="submit">Salvează</button>
+            <div class="review-input-group">
+                <label for="atractie">Atracția vizitată</label>
 
-</form>
+                <select id="atractie" th:field="*{atractie}" required>
+                    <option value="">Selectează atracția</option>
+                    <option th:each="atractie : ${atractii}"
+                            th:value="${atractie.idAtractie}"
+                            th:text="${atractie.nume}">
+                    </option>
+                </select>
 
-<br>
+                <small>Alege locul despre care dorești să scrii.</small>
+            </div>
 
-<a th:href="@{/recenzii}">Înapoi la lista recenziilor</a>
+            <div class="review-input-group">
+                <label for="nota">Ce notă îi acorzi?</label>
+
+                <input type="number"
+                       id="nota"
+                       th:field="*{nota}"
+                       min="1"
+                       max="5"
+                       placeholder="Introdu o notă de la 1 la 5"
+                       required>
+
+                <small>1 reprezintă o experiență slabă, iar 5 una excelentă.</small>
+            </div>
+
+            <div class="review-input-group">
+                <label for="comentariu">Experiența ta</label>
+
+                <textarea id="comentariu"
+                          th:field="*{comentariu}"
+                          rows="6"
+                          placeholder="Ce ți-a plăcut? Ce ai recomanda altor vizitatori?"
+                          required></textarea>
+
+                <small>Scrie câteva impresii care i-ar putea ajuta pe ceilalți călători.</small>
+            </div>
+
+            <button type="submit" class="review-form-submit">
+                <span th:text="${recenzie.idRecenzie == null
+                    ? 'Publică recenzia'
+                    : 'Salvează modificările'}">
+                    Publică recenzia
+                </span>
+                <span>→</span>
+            </button>
+
+        </form>
+
+    </section>
+
+    <a th:href="@{/recenzii}" class="review-form-back">
+        ← Înapoi la lista recenziilor
+    </a>
+
+</main>
+
+<footer class="reviews-footer">
+    <span class="footer-logo">TravelGuide</span>
+    <span>© 2026 TravelGuide. Descoperă locuri speciale.</span>
+</footer>
 
 </body>
 </html>

@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autentificare | TravelGuide</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-body">
+
+<main class="auth-page">
+
+  <section class="auth-visual">
+    <a th:href="@{/}" class="auth-brand">
+      Travel<span>Guide</span>
+    </a>
+
+    <div class="auth-visual-content">
+      <p class="auth-eyebrow">DESCOPERĂ LUMEA</p>
+      <h1>Următoarea ta<br>aventură începe<br><em>aici.</em></h1>
+      <p class="auth-visual-description">
+        Explorează locuri speciale, descoperă destinații
+        noi și creează amintiri de neuitat.
+      </p>
+    </div>
+
+    <div class="auth-visual-footer">
+      <span>EXPLOREAZĂ. DESCOPERĂ. CĂLĂTOREȘTE.</span>
+      <span>TRAVELGUIDE</span>
+    </div>
+  </section>
+
+  <section class="auth-form-section">
+
+    <div class="auth-form-wrapper">
+
+      <a th:href="@{/}" class="auth-mobile-brand">
+        Travel<span>Guide</span>
+      </a>
+
+      <div class="auth-heading">
+        <p class="auth-kicker">BINE AI REVENIT</p>
+        <h2>Autentificare</h2>
+        <p>Conectează-te la contul tău pentru a continua călătoria.</p>
+      </div>
+
+      <div th:if="${param.error}" class="auth-alert auth-error">
+        <span>!</span>
+        <p>Email sau parolă incorectă. Verifică datele și încearcă din nou.</p>
+      </div>
+
+      <div th:if="${param.logout}" class="auth-alert auth-success">
+        <span>✓</span>
+        <p>Te-ai deconectat cu succes.</p>
+      </div>
+
+      <div th:if="${param.resetSuccess}" class="auth-alert auth-success">
+        <span>✓</span>
+        <p>Parola a fost schimbată cu succes! Te poți autentifica.</p>
+      </div>
+
+      <form th:action="@{/login}" method="post" class="auth-form">
+
+        <div class="auth-field">
+          <label for="username">Adresă de email</label>
+          <input
+                  type="email"
+                  id="username"
+                  name="username"
+                  placeholder="nume@exemplu.com"
+                  autocomplete="username"
+                  required>
+        </div>
+
+        <div class="auth-field">
+          <div class="auth-label-row">
+            <label for="password">Parolă</label>
+            <a th:href="@{/parola-uitata}" class="auth-forgot">
+              Ai uitat parola?
+            </a>
+          </div>
+
+          <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Introdu parola"
+                  autocomplete="current-password"
+                  required>
+        </div>
+
+        <button type="submit" class="auth-submit">
+          <span>Autentificare</span>
+          <span class="auth-arrow">→</span>
+        </button>
+
+      </form>
+
+      <div class="auth-register">
+        Nu ai încă un cont?
+        <a th:href="@{/inregistrare}">Creează unul</a>
+      </div>
+
+      <a th:href="@{/}" class="auth-back">
+        <span>←</span> Înapoi la pagina principală
+      </a>
+
+    </div>
+
+    <p class="auth-copyright">
+      © 2026 TravelGuide. Toate drepturile rezervate.
+    </p>
+
+  </section>
+
+</main>
+
+</body>
+</html>

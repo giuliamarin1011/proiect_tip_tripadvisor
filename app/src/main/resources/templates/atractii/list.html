@@ -1,52 +1,22 @@
 <!DOCTYPE html>
 <html lang="ro" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Atracții turistice - TravelGuide</title>
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Atracții | TravelGuide</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
 <body>
-
-<h1>Atracții turistice</h1>
-
-<a th:href="@{/atractii/nou}">Adaugă o atracție</a>
-
-<br><br>
-
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Nume</th>
-        <th>Oraș</th>
-        <th>Adresă</th>
-        <th>Program</th>
-        <th>Preț intrare</th>
-        <th>Acțiuni</th>
-    </tr>
-    </thead>
-
-    <tbody>
-    <tr th:each="atractie : ${atractii}">
-        <td th:text="${atractie.idAtractie}"></td>
-        <td th:text="${atractie.nume}"></td>
-        <td th:text="${atractie.oras.nume}"></td>
-        <td th:text="${atractie.adresa}"></td>
-        <td th:text="${atractie.program}"></td>
-        <td th:text="${atractie.pretIntrare}"></td>
-
-        <td>
-            <a th:href="@{/atractii/editeaza/{id}(id=${atractie.idAtractie})}">
-                Editează
-            </a>
-            |
-            <a th:href="@{/atractii/sterge/{id}(id=${atractie.idAtractie})}"
-               onclick="return confirm('Sigur dorești să ștergi această atracție?')">
-                Șterge
-            </a>
-        </td>
-    </tr>
-    </tbody>
-</table>
-
-</body>
-</html>
+<header class="navbar"><a href="/" class="logo">Travel<span>Guide.</span></a><nav><a href="/">Acasă</a><a href="/orase">Destinații</a><a href="/atractii">Atracții</a><a href="/recenzii">Recenzii</a></nav><a href="/login" class="nav-button">Contul meu</a></header>
+<main class="catalog-page">
+    <div class="catalog-heading"><p class="eyebrow dark">DESCOPERĂ CE MERITĂ VĂZUT</p><h1>Atracții turistice</h1><p>Explorează locuri speciale, citește experiențele altor călători și planifică-ți vizita.</p></div>
+    <form class="filter-bar" method="get" th:action="@{/atractii}">
+        <input type="search" name="q" placeholder="Caută o atracție..." th:value="${q}">
+        <select name="oras"><option value="">Toate orașele</option><option th:each="o : ${orase}" th:value="${o.idOras}" th:text="${o.nume}" th:selected="${orasSelectat == o.idOras}"></option></select>
+        <button class="primary-button" type="submit">Caută</button><a class="text-link" href="/atractii">Resetează</a></form>
+    <div class="catalog-grid">
+        <article class="place-card" th:each="a : ${atractii}">
+            <div class="place-card-top"><span class="place-kicker">TRAVELGUIDE SELECT</span><span class="place-star">✦</span></div>
+            <div class="place-card-body"><p class="place-city" th:text="${a.oras != null ? a.oras.nume : 'Destinație'}">Oraș</p>
+                <h2 th:text="${a.nume}">Atracție</h2><p class="place-description" th:text="${a.descriere != null && !a.descriere.isBlank() ? a.descriere : 'Descoperă acest obiectiv și planifică o vizită.'}">Descriere</p>
+                <div class="place-meta"><span th:text="${a.program != null ? a.program : 'Program nespecificat'}">Program</span><span th:text="${a.pretIntrare != null ? a.pretIntrare + ' lei' : 'Preț nespecificat'}">Preț</span></div>
+                <a class="card-link" th:href="@{/atractii/detalii/{id}(id=${a.idAtractie})}">Vezi detalii și hartă <span>↗</span></a>
+            </div></article>
+        <p class="empty-message" th:if="${#lists.isEmpty(atractii)}">Nu am găsit atracții pentru criteriile selectate.</p></div>
+    <div class="admin-add"><a href="/atractii/nou" class="text-link">＋ Administrare atracții</a></div>
+</main><footer><a href="/" class="logo footer-logo">Travel<span>Guide.</span></a><p>Descoperă locuri. Creează amintiri.</p><span>© 2026 TravelGuide</span></footer></body></html>

@@ -122,7 +122,7 @@
     <div class="section-heading">
 
       <div>
-        <p class="eyebrow dark">EXPLOREAZĂ ROMÂNIA</p>
+        <p class="eyebrow dark">EXPLOREAZĂ LUMEA</p>
         <h2>Locuri care merită văzute.</h2>
       </div>
 
@@ -203,8 +203,11 @@
 
         <div class="attraction-details">
 
-          <h3 th:text="${atractie.nume}">
-            Numele atracției
+          <h3>
+            <a th:href="@{/atractii/detalii/{id}(id=${atractie.idAtractie})}"
+               th:text="${atractie.nume}" style="color:inherit;text-decoration:none">
+              Numele atracției
+            </a>
           </h3>
 
           <p th:text="${atractie.oras.nume}">
@@ -288,12 +291,6 @@
          th:if="${#lists.isEmpty(recenzii)}">
         Momentan nu există recenzii publicate.
       </p>
-      <p>
-    <span th:text="${#temporals.format(recenzie.dataRecenziei, 'dd.MM.yyyy, HH:mm')}">
-        16.11.2026, 14:35
-    </span>
-      </p>
-
     </div>
 
   </section>

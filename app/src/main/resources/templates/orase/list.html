@@ -1,50 +1,117 @@
 
 <!DOCTYPE html>
 <html lang="ro" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Lista orașelor - TravelGuide</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orașe | TravelGuide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
 
-<h1>Orașe disponibile</h1>
+<body class="cities-page">
 
-<a th:href="@{/orase/nou}">Adaugă un oraș nou</a>
+<header class="reviews-navbar">
+    <a th:href="@{/}" class="logo">Travel<span>Guide</span></a>
 
-<br><br>
+    <nav>
+        <a th:href="@{/}">Pagina principală</a>
+        <a th:href="@{/atractii}">Atracții</a>
+        <a th:href="@{/recenzii}">Recenzii</a>
+        <a th:if="${isAdmin}" th:href="@{/administrare}">Administrare</a>
+    </nav>
+</header>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Nume</th>
-        <th>Județ</th>
-        <th>Țară</th>
-        <th>Descriere</th>
-        <th>Acțiuni</th>
-    </tr>
-    </thead>
+<main class="cities-container">
 
-    <tbody>
-    <tr th:each="oras : ${orase}">
-        <td th:text="${oras.idOras}"></td>
-        <td th:text="${oras.nume}"></td>
-        <td th:text="${oras.judet}"></td>
-        <td th:text="${oras.tara}"></td>
-        <td th:text="${oras.descriere}"></td>
-        <td>
-            <a th:href="@{/orase/editeaza/{id}(id=${oras.idOras})}">
-                Editează
-            </a>
-            |
-            <a th:href="@{/orase/sterge/{id}(id=${oras.idOras})}"
-               onclick="return confirm('Sigur dorești să ștergi acest oraș?')">
-                Șterge
-            </a>
-        </td>
-    </tr>
-    </tbody>
-</table>
+    <section class="cities-hero">
+        <div>
+            <p class="reviews-eyebrow">DESCOPERĂ ROMÂNIA ȘI NU NUMAI</p>
+            <h1>Orașe de <em>descoperit.</em></h1>
+            <p>
+                Explorează orașele disponibile pe TravelGuide și
+                descoperă locurile care merită vizitate.
+            </p>
+        </div>
+
+        <div class="cities-count">
+            <span th:text="${#lists.size(orase)}">0</span>
+            <small>ORAȘE</small>
+        </div>
+    </section>
+
+    <section class="cities-toolbar">
+        <div>
+            <h2>Destinații disponibile</h2>
+            <p>Alege un oraș și începe să explorezi.</p>
+        </div>
+
+        <a th:if="${isAdmin}"
+           th:href="@{/orase/nou}"
+           class="review-add-button">
+            + Adaugă un oraș
+        </a>
+    </section>
+
+    <section class="cities-grid">
+
+        <article class="city-card" th:each="oras : ${orase}">
+
+            <div class="city-card-top">
+                <span>DESTINAȚIE</span>
+                <span class="city-symbol">✧</span>
+            </div>
+
+            <div class="city-card-body">
+
+                <p class="city-location"
+                   th:text="${oras.judet + ', ' + oras.tara}">
+                    Județ, Țară
+                </p>
+
+                <h2 th:text="${oras.nume}">Numele orașului</h2>
+
+                <p class="city-description"
+                   th:text="${oras.descriere}">
+                    Descrierea orașului.
+                </p>
+
+                <div class="city-card-footer" th:if="${isAdmin}">
+
+                    <a th:href="@{/orase/editeaza/{id}(id=${oras.idOras})}">
+                        Editează
+                    </a>
+
+                    <form th:action="@{/orase/sterge/{id}(id=${oras.idOras})}"
+                          method="post"
+                          onsubmit="return confirm('Sigur dorești să ștergi acest oraș?')">
+
+                        <button type="submit">Șterge</button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <div class="cities-empty" th:if="${#lists.isEmpty(orase)}">
+        <h2>Nu există orașe disponibile momentan.</h2>
+        <p>Revino mai târziu pentru a descoperi noi destinații.</p>
+    </div>
+
+    <a th:href="@{/}" class="reviews-back">
+        ← Înapoi la pagina principală
+    </a>
+
+</main>
+
+<footer class="reviews-footer">
+    <span class="footer-logo">TravelGuide</span>
+    <span>© 2026 TravelGuide. Descoperă locuri speciale.</span>
+</footer>
 
 </body>
 </html>

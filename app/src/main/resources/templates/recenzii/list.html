@@ -5,86 +5,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recenzii - TravelGuide</title>
+    <title>Recenzii | TravelGuide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
-<body>
+<body class="reviews-page">
 
-<h1>Recenzii</h1>
+<header class="reviews-navbar">
+    <a th:href="@{ / }" class="logo">Travel<span>Guide</span></a>
 
-<a th:href="@{/}">Pagina principală</a>
+    <nav>
+        <a th:href="@{/}">Pagina principală</a>
+        <a th:if="${isAdmin}" th:href="@{/administrare}">Administrare</a>
+        <a th:href="@{/atractii}">Atracții</a>
+    </nav>
+</header>
 
-<span th:if="${isAdmin}">
-    |
-    <a th:href="@{/administrare}">Administrare</a>
-</span>
+<main class="reviews-container">
 
-<br><br>
+    <section class="reviews-hero">
+        <div>
+            <p class="reviews-eyebrow">EXPERIENȚE ȘI IMPRESII</p>
+            <h1>Povești din <em>călătorii.</em></h1>
+            <p class="reviews-intro">
+                Descoperă experiențele celor care au vizitat aceste locuri
+                și împărtășește propriile impresii.
+            </p>
+        </div>
 
-<!-- USER și ADMIN pot adăuga recenzii -->
-<a th:if="${isUser or isAdmin}"
-   th:href="@{/recenzii/nou}">
-    Adaugă o recenzie
-</a>
+        <div class="reviews-count">
+            <span th:text="${#lists.size(recenzii)}">0</span>
+            <small>RECENZII</small>
+        </div>
+    </section>
 
-<br><br>
+    <section class="reviews-toolbar">
+        <div>
+            <h2>Ce spun vizitatorii</h2>
+            <p>Experiențe reale, impresii sincere.</p>
+        </div>
 
-<table border="1">
+        <a th:if="${isUser or isAdmin}"
+           th:href="@{/recenzii/nou}"
+           class="review-add-button">
+            + Adaugă o recenzie
+        </a>
+    </section>
 
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Utilizator</th>
-        <th>Atracție</th>
-        <th>Notă</th>
-        <th>Comentariu</th>
-        <th>Data recenziei</th>
+    <section class="reviews-grid">
 
-        <!-- Coloana Acțiuni apare doar pentru ADMIN -->
-        <th th:if="${isAdmin}">Acțiuni</th>
-    </tr>
-    </thead>
+        <article class="review-card" th:each="recenzie : ${recenzii}">
 
-    <tbody>
+            <div class="review-card-top">
+                <div class="review-user">
+                    <div class="review-avatar"
+                         th:text="${#strings.substring(recenzie.utilizator.nume, 0, 1)}">
+                        U
+                    </div>
 
-    <tr th:each="recenzie : ${recenzii}">
+                    <div>
+                        <h3 th:text="${recenzie.utilizator.nume}">Utilizator</h3>
+                        <span>Vizitator TravelGuide</span>
+                    </div>
+                </div>
 
-        <td th:text="${recenzie.idRecenzie}"></td>
+                <span class="review-id"
+                      th:text="'#' + ${recenzie.idRecenzie}">
+                    #1
+                </span>
+            </div>
 
-        <td th:text="${recenzie.utilizator.nume}"></td>
+            <div class="review-rating">
+                <span th:each="i : ${#numbers.sequence(1, 5)}"
+                      th:text="${i <= recenzie.nota ? '★' : '☆'}"
+                      th:classappend="${i <= recenzie.nota ? ' star-filled' : ' star-empty'}">
+                    ★
+                </span>
 
-        <td th:text="${recenzie.atractie.nume}"></td>
+                <strong th:text="${recenzie.nota} + '/5'">5/5</strong>
+            </div>
 
-        <td th:text="${recenzie.nota}"></td>
+            <div class="review-attraction">
+                <span>DESTINAȚIE VIZITATĂ</span>
+                <h4 th:text="${recenzie.atractie.nume}">Atracție turistică</h4>
+            </div>
 
-        <td th:text="${recenzie.comentariu}"></td>
+            <p class="review-comment"
+               th:text="${recenzie.comentariu}">
+                Comentariul utilizatorului.
+            </p>
 
-        <td th:text="${#temporals.format(recenzie.dataRecenziei, 'dd.MM.yyyy, HH:mm')}"></td>
-        <!-- Doar ADMIN poate edita și șterge -->
-        <td th:if="${isAdmin}">
+            <div class="review-card-footer">
+                <span th:text="${#temporals.format(recenzie.dataRecenziei, 'dd.MM.yyyy, HH:mm')}">
+                    26.10.2026
+                </span>
 
-            <a th:href="@{/recenzii/editeaza/{id}(id=${recenzie.idRecenzie})}">
-                Editează
-            </a>
+                <div class="review-admin-actions" th:if="${isAdmin}">
+                    <a th:href="@{/recenzii/editeaza/{id}(id=${recenzie.idRecenzie})}">
+                        Editează
+                    </a>
 
-            |
+                    <form th:action="@{/recenzii/sterge/{id}(id=${recenzie.idRecenzie})}"
+                          method="post"
+                          onsubmit="return confirm('Sigur dorești să ștergi această recenzie?')">
 
-            <form th:action="@{/recenzii/sterge/{id}(id=${recenzie.idRecenzie})}"
-                  method="post"
-                  style="display:inline;"
-                  onsubmit="return confirm('Sigur dorești să ștergi această recenzie?')">
+                        <button type="submit">Șterge</button>
+                    </form>
+                </div>
+            </div>
 
-                <button type="submit">Șterge</button>
+        </article>
 
-            </form>
+    </section>
 
-        </td>
+    <div class="reviews-empty" th:if="${#lists.isEmpty(recenzii)}">
+        <span>✧</span>
+        <h2>Încă nu există recenzii</h2>
+        <p>Fii primul care împărtășește o experiență!</p>
+        <a th:if="${isUser or isAdmin}"
+           th:href="@{/recenzii/nou}"
+           class="review-add-button">
+            Adaugă prima recenzie
+        </a>
+    </div>
 
-    </tr>
+    <a th:href="@{/}" class="reviews-back">
+        ← Înapoi la pagina principală
+    </a>
 
-    </tbody>
+</main>
 
-</table>
+<footer class="reviews-footer">
+    <span class="footer-logo">TravelGuide</span>
+    <span>© 2026 TravelGuide. Descoperă locuri speciale.</span>
+</footer>
 
 </body>
 </html>

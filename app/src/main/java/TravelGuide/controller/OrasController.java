@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 @Controller
 @RequestMapping("/orase")
@@ -17,6 +18,14 @@ public class OrasController {
 
     public OrasController(OrasService orasService) {
         this.orasService = orasService;
+    }
+
+    @ModelAttribute("isAdmin")
+    public boolean isAdmin(Authentication authentication) {
+        return authentication != null &&
+                authentication.getAuthorities().stream()
+                        .anyMatch(authority ->
+                                authority.getAuthority().equals("ROLE_ADMIN"));
     }
 
     @GetMapping
@@ -54,7 +63,7 @@ public class OrasController {
         return "orase/form";
     }
 
-    @GetMapping("/sterge/{id}")
+    @PostMapping("/sterge/{id}")
     public String deleteOras(@PathVariable Integer id) {
         orasService.deleteOras(id);
         return "redirect:/orase";

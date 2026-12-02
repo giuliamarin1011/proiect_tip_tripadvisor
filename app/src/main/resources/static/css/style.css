@@ -547,3 +547,1277 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* TravelGuide discovery experience */
+.catalog-page,.detail-page{padding:78px 9% 100px;min-height:70vh}
+.catalog-heading{max-width:760px;margin:0 auto 38px;text-align:center}
+.catalog-heading h1,.detail-hero h1{font:500 clamp(42px,6vw,66px)/1.1 'Playfair Display',serif;color:var(--green);margin:12px 0 18px}
+.catalog-heading>p:last-child,.detail-description{color:#737b72;line-height:1.9;font-size:15px}
+.filter-bar{display:flex;gap:12px;align-items:center;background:var(--white);padding:17px;border:1px solid #e6e2d8;margin:0 auto 42px;max-width:1000px;box-shadow:0 12px 35px rgba(38,63,53,.05)}
+.filter-bar input,.filter-bar select{flex:1;min-width:0;padding:14px 15px;border:1px solid #deded4;background:#fffefa;font:inherit;color:var(--text);border-radius:2px}
+.filter-bar .primary-button{border:0;cursor:pointer;white-space:nowrap}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.place-card{background:var(--white);border:1px solid #e7e3d9;transition:transform .25s,box-shadow .25s;display:flex;flex-direction:column;min-height:340px}
+.place-card:hover{transform:translateY(-5px);box-shadow:0 18px 42px rgba(38,63,53,.10)}
+.place-card-top{height:92px;background:linear-gradient(135deg,#263f35,#526b59);padding:20px 23px;display:flex;justify-content:space-between;color:#fff}
+.place-kicker{font-size:9px;letter-spacing:2px;align-self:flex-start}
+.place-star{color:#d8a58c;font-size:22px}
+.place-card-body{padding:23px;display:flex;flex-direction:column;flex:1}
+.place-city{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--terracotta);font-weight:700}
+.place-card h2{font:500 27px/1.2 'Playfair Display',serif;color:var(--green);margin:9px 0 12px}
+.place-description{font-size:12px;line-height:1.8;color:#7b8178;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:64px}
+.place-meta{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e8e5dc;margin-top:18px;padding-top:14px;color:#777e74;font-size:10px}
+.card-link{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--green);font-weight:700;font-size:12px;margin-top:22px;padding-top:14px;border-top:1px solid #e8e5dc}
+.card-link span{color:var(--terracotta);font-size:19px}
+.admin-add{text-align:right;margin-top:30px}
+.detail-page{max-width:1450px;margin:auto}
+.back-link{display:inline-block;text-decoration:none;color:var(--green);font-size:12px;margin-bottom:35px}
+.detail-hero{padding:45px 5%;background:#ebe8de;margin-bottom:35px}
+.detail-hero h1{margin:12px 0}
+.detail-description{max-width:850px}
+.detail-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,.8fr);gap:28px;align-items:start}
+.detail-main{min-width:0}
+.info-panel,.map-panel,.reviews-panel,.aside-card{background:var(--white);border:1px solid #e7e3d9;padding:28px;margin-bottom:24px}
+.info-panel h2,.map-panel h2,.reviews-panel h2{font:500 28px 'Playfair Display',serif;color:var(--green)}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:24px}
+.info-grid div{display:flex;flex-direction:column;gap:8px}
+.info-grid span{font-size:9px;letter-spacing:1.7px;color:var(--terracotta);font-weight:700}
+.info-grid strong{font-size:13px;color:var(--text);font-weight:600}
+#place-map{height:360px;width:100%;background:#e8e7df;margin-top:20px;z-index:1}
+.map-hint{font-size:11px;color:#777e74;line-height:1.7;margin:13px 0}
+.map-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;gap:12px;color:var(--green)}
+.map-placeholder span{font-size:12px;color:#777e74}
+.route-actions{display:flex;flex-wrap:wrap;gap:9px}
+.route-button{padding:12px 15px;background:var(--green);color:white;text-decoration:none;font-size:11px;border:1px solid var(--green)}
+.route-button.secondary{background:transparent;color:var(--green)}
+.aside-card{position:sticky;top:20px;background:#ebe8de}
+.aside-card h3{font:500 25px 'Playfair Display',serif;color:var(--green);margin:12px 0}
+.aside-card p:not(.eyebrow){font-size:12px;line-height:1.8;color:#737b72;margin-bottom:20px}
+.aside-card .primary-button{font-size:10px;padding:14px}
+.reviews-panel .section-heading{margin-bottom:25px}
+.review-card{padding:18px 0;border-top:1px solid #e8e5dc}
+.review-top{display:flex;justify-content:space-between;gap:12px;color:var(--green);font-size:13px;margin-bottom:10px}
+.rating{color:var(--terracotta);font-weight:700}
+.review-card p{font-size:13px;line-height:1.8;color:#737b72}
+@media(max-width:950px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-layout{grid-template-columns:1fr}.aside-card{position:static}}
+@media(max-width:650px){.catalog-page,.detail-page{padding:50px 6% 70px}.catalog-grid{grid-template-columns:1fr}.filter-bar{flex-direction:column;align-items:stretch}.filter-bar input,.filter-bar select{width:100%}.info-grid{grid-template-columns:1fr}.info-panel,.map-panel,.reviews-panel{padding:20px}.detail-hero{padding:30px 7%}#place-map{height:280px}.route-actions{display:grid;grid-template-columns:1fr 1fr}}
+
+
+/* Consistent visual language for management, authentication and CRUD pages */
+body>h1,body>h2{font-family:'Playfair Display',serif;color:var(--green)}
+body>form{max-width:760px;margin:28px auto 70px;padding:32px;background:var(--white);border:1px solid #e6e2d8;box-shadow:0 12px 35px rgba(38,63,53,.05)}
+body>table{width:82%;margin:25px auto 70px;border-collapse:collapse;background:var(--white);font-size:13px}
+body>table th{background:var(--green);color:white;text-align:left;font-weight:600}
+body>table th,body>table td{padding:14px 16px;border-bottom:1px solid #e8e5dc}
+body>table tr:hover td{background:#f7f5ef}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font:inherit}
+button{font:inherit;cursor:pointer}
+body>form label{display:block;margin:12px 0 7px;font-size:12px;font-weight:700;color:var(--green)}
+body>form input,body>form select,body>form textarea{width:100%;padding:13px;border:1px solid #deded4;background:#fffefa;color:var(--text);border-radius:2px}
+body>form button,body>form input[type=submit]{background:var(--green);color:#fff;border:0;padding:14px 22px;margin-top:18px}
+body>h1{max-width:1100px;margin:65px auto 25px;font-size:42px}
+body>a{color:var(--terracotta)}
+
+.detail-rating{color:var(--terracotta);font-size:13px;margin:8px 0 15px}.detail-rating strong{font-size:18px;color:var(--green)}.detail-rating span{color:#777e74}
+
+
+/* =========================================
+   TRAVELGUIDE - AUTHENTICATION PAGE
+========================================= */
+
+.auth-body {
+    min-height: 100vh;
+    background: var(--cream);
+}
+
+.auth-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* LEFT VISUAL PANEL */
+
+.auth-visual {
+    position: relative;
+    min-height: 100vh;
+    padding: 48px 9%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    color: white;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(20, 38, 31, .30),
+            rgba(20, 38, 31, .35) 35%,
+            rgba(20, 38, 31, .88)
+        ),
+        url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1400&q=85')
+        center / cover no-repeat;
+}
+
+.auth-brand,
+.auth-mobile-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    font-weight: 700;
+    color: white;
+    text-decoration: none;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-brand span,
+.auth-mobile-brand span {
+    color: #d8a58c;
+}
+
+.auth-visual-content {
+    position: relative;
+    z-index: 1;
+    max-width: 530px;
+    margin-bottom: 35px;
+}
+
+.auth-eyebrow,
+.auth-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.auth-eyebrow {
+    color: #e2b49c;
+    margin-bottom: 24px;
+}
+
+.auth-visual-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(43px, 5vw, 70px);
+    font-weight: 500;
+    line-height: 1.12;
+    margin-bottom: 24px;
+}
+
+.auth-visual-content h1 em {
+    color: #e2b49c;
+    font-weight: 500;
+}
+
+.auth-visual-description {
+    max-width: 390px;
+    color: rgba(255,255,255,.85);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.auth-visual-footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    color: rgba(255,255,255,.75);
+}
+
+/* RIGHT FORM PANEL */
+
+.auth-form-section {
+    min-height: 100vh;
+    padding: 55px 9%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background: var(--cream);
+}
+
+.auth-form-wrapper {
+    width: 100%;
+    max-width: 430px;
+}
+
+.auth-mobile-brand {
+    display: none;
+    color: var(--green);
+    margin-bottom: 55px;
+}
+
+.auth-heading {
+    margin-bottom: 38px;
+}
+
+.auth-kicker {
+    color: var(--terracotta);
+    margin-bottom: 15px;
+}
+
+.auth-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(37px, 4vw, 49px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--green);
+    margin-bottom: 15px;
+}
+
+.auth-heading > p:last-child {
+    color: #777e74;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* ALERT MESSAGES */
+
+.auth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 22px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.auth-alert > span {
+    font-weight: 700;
+}
+
+.auth-alert p {
+    margin: 0;
+}
+
+.auth-error {
+    background: #f8e9e4;
+    color: #9b4937;
+    border-left: 3px solid #bd765b;
+}
+
+.auth-success {
+    background: #e8efe7;
+    color: #365b42;
+    border-left: 3px solid #526b59;
+}
+
+/* FORM FIELDS */
+
+.auth-form {
+    width: 100%;
+}
+
+.auth-field {
+    margin-bottom: 23px;
+}
+
+.auth-field label {
+    display: block;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.auth-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.auth-label-row label {
+    margin-bottom: 10px;
+}
+
+.auth-forgot {
+    font-size: 11px;
+    color: var(--terracotta);
+    text-decoration: none;
+    margin-bottom: 10px;
+}
+
+.auth-forgot:hover {
+    text-decoration: underline;
+}
+
+.auth-field input {
+    display: block;
+    width: 100%;
+    height: 51px;
+    padding: 0 16px;
+    background: var(--white);
+    border: 1px solid #deded4;
+    border-radius: 3px;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    transition: border .25s, box-shadow .25s;
+}
+
+.auth-field input::placeholder {
+    color: #a1a49b;
+}
+
+.auth-field input:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(82,107,89,.10);
+}
+
+/* SUBMIT BUTTON */
+
+.auth-submit {
+    width: 100%;
+    min-height: 53px;
+    padding: 0 20px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: none;
+    border-radius: 3px;
+    background: var(--green);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .25s, transform .25s;
+}
+
+.auth-submit:hover {
+    background: #365748;
+    transform: translateY(-2px);
+}
+
+.auth-arrow {
+    font-size: 21px;
+    color: #e2b49c;
+}
+
+/* REGISTER AND BACK LINKS */
+
+.auth-register {
+    text-align: center;
+    margin-top: 30px;
+    color: #777e74;
+    font-size: 12px;
+}
+
+.auth-register a {
+    color: var(--terracotta);
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.auth-register a:hover {
+    text-decoration: underline;
+}
+
+.auth-back {
+    display: block;
+    width: fit-content;
+    margin: 36px auto 0;
+    color: var(--green);
+    font-size: 11px;
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.auth-back span {
+    margin-right: 7px;
+    font-size: 15px;
+}
+
+.auth-back:hover {
+    color: var(--terracotta);
+}
+
+.auth-copyright {
+    position: absolute;
+    bottom: 22px;
+    color: #999b8f;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .auth-page {
+        grid-template-columns: .85fr 1.15fr;
+    }
+
+    .auth-visual {
+        padding: 38px 8%;
+    }
+
+    .auth-form-section {
+        padding: 45px 8%;
+    }
+
+    .auth-visual-content h1 {
+        font-size: 46px;
+    }
+
+    .auth-visual-footer {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 650px) {
+    .auth-page {
+        display: block;
+    }
+
+    .auth-visual {
+        display: none;
+    }
+
+    .auth-form-section {
+        min-height: 100vh;
+        padding: 45px 8% 65px;
+    }
+
+    .auth-mobile-brand {
+        display: block;
+    }
+
+    .auth-heading {
+        margin-bottom: 30px;
+    }
+
+    .auth-heading h2 {
+        font-size: 39px;
+    }
+
+    .auth-copyright {
+        position: static;
+        margin-top: 55px;
+    }
+}
+
+/* =========================================
+   TRAVELGUIDE - REVIEWS PAGE
+========================================= */
+
+.reviews-page {
+    min-height: 100vh;
+    background: var(--cream);
+}
+
+.reviews-navbar {
+    min-height: 78px;
+    padding: 0 9%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: var(--white);
+    border-bottom: 1px solid #e9e5db;
+}
+
+.reviews-navbar .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    color: var(--green);
+    text-decoration: none;
+}
+
+.reviews-navbar .logo span {
+    color: var(--terracotta);
+}
+
+.reviews-navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.reviews-navbar nav a {
+    text-decoration: none;
+    color: var(--text);
+    font-size: 12px;
+    transition: color .2s;
+}
+
+.reviews-navbar nav a:hover {
+    color: var(--terracotta);
+}
+
+.reviews-container {
+    max-width: 1250px;
+    width: 82%;
+    margin: 0 auto;
+    padding: 85px 0 95px;
+}
+
+/* HERO */
+
+.reviews-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding-bottom: 65px;
+    border-bottom: 1px solid #deded4;
+}
+
+.reviews-eyebrow {
+    color: var(--terracotta);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 17px;
+}
+
+.reviews-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 6vw, 66px);
+    font-weight: 500;
+    line-height: 1.12;
+    color: var(--green);
+    margin-bottom: 18px;
+}
+
+.reviews-hero h1 em {
+    color: var(--terracotta);
+    font-weight: 500;
+}
+
+.reviews-intro {
+    max-width: 550px;
+    color: #777e74;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.reviews-count {
+    min-width: 125px;
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--green);
+    color: white;
+    border-radius: 50%;
+}
+
+.reviews-count span {
+    font-family: 'Playfair Display', serif;
+    font-size: 37px;
+}
+
+.reviews-count small {
+    color: #e2b49c;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 4px;
+}
+
+/* TOOLBAR */
+
+.reviews-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin: 50px 0 28px;
+}
+
+.reviews-toolbar h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--green);
+    font-size: 29px;
+    font-weight: 500;
+}
+
+.reviews-toolbar p {
+    color: #858b82;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.review-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 21px;
+    background: var(--green);
+    color: white;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    transition: background .25s, transform .25s;
+}
+
+.review-add-button:hover {
+    background: var(--green-light);
+    transform: translateY(-2px);
+}
+
+/* REVIEW CARDS */
+
+.reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.review-card {
+    min-width: 0;
+    padding: 27px;
+    background: var(--white);
+    border: 1px solid #e7e3d9;
+    display: flex;
+    flex-direction: column;
+    transition: transform .25s, box-shadow .25s;
+}
+
+.review-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 35px rgba(38, 63, 53, .08);
+}
+
+.review-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.review-user {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.review-avatar {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ebe8de;
+    color: var(--green);
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+}
+
+.review-user h3 {
+    font-size: 13px;
+    color: var(--green);
+    font-weight: 700;
+}
+
+.review-user span {
+    display: block;
+    color: #999b8f;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.review-id {
+    color: #aaa99f;
+    font-size: 10px;
+}
+
+.review-rating {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin: 24px 0 20px;
+}
+
+.review-rating span {
+    font-size: 20px;
+}
+
+.star-filled {
+    color: var(--terracotta);
+}
+
+.star-empty {
+    color: #d7d3c9;
+}
+
+.review-rating strong {
+    color: var(--green);
+    font-size: 11px;
+    margin-left: 8px;
+}
+
+.review-attraction {
+    padding: 15px 17px;
+    background: #f1efe7;
+    border-left: 3px solid var(--terracotta);
+}
+
+.review-attraction span {
+    display: block;
+    color: #999b8f;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    margin-bottom: 7px;
+}
+
+.review-attraction h4 {
+    color: var(--green);
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.review-comment {
+    flex: 1;
+    color: #626c63;
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 20px 0 25px;
+    overflow-wrap: anywhere;
+}
+
+.review-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 17px;
+    border-top: 1px solid #e9e5db;
+    color: #999b8f;
+    font-size: 10px;
+}
+
+.review-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.review-admin-actions a,
+.review-admin-actions button {
+    border: none;
+    background: transparent;
+    color: var(--green);
+    text-decoration: none;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.review-admin-actions button {
+    color: #b45e4c;
+}
+
+.review-admin-actions a:hover,
+.review-admin-actions button:hover {
+    text-decoration: underline;
+}
+
+/* EMPTY STATE */
+
+.reviews-empty {
+    padding: 75px 20px;
+    text-align: center;
+    background: var(--white);
+    border: 1px solid #e7e3d9;
+}
+
+.reviews-empty > span {
+    color: var(--terracotta);
+    font-size: 35px;
+}
+
+.reviews-empty h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    font-weight: 500;
+    color: var(--green);
+    margin: 15px 0 10px;
+}
+
+.reviews-empty p {
+    color: #858b82;
+    font-size: 13px;
+    margin-bottom: 23px;
+}
+
+/* NAVIGATION AND FOOTER */
+
+.reviews-back {
+    display: inline-block;
+    margin-top: 45px;
+    color: var(--green);
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.reviews-back:hover {
+    color: var(--terracotta);
+}
+
+.reviews-footer {
+    padding: 32px 9%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #1d332a;
+    color: rgba(255,255,255,.65);
+    font-size: 11px;
+}
+
+.reviews-footer .footer-logo {
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .reviews-container {
+        width: 88%;
+    }
+
+    .reviews-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reviews-navbar {
+        padding: 0 6%;
+    }
+
+    .reviews-navbar nav {
+        gap: 15px;
+    }
+}
+
+@media (max-width: 550px) {
+    .reviews-navbar {
+        padding: 20px 6%;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .reviews-navbar nav {
+        flex-wrap: wrap;
+    }
+
+    .reviews-container {
+        padding-top: 55px;
+    }
+
+    .reviews-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding-bottom: 40px;
+    }
+
+    .reviews-count {
+        width: 90px;
+        min-width: 90px;
+        min-height: 90px;
+    }
+
+    .reviews-count span {
+        font-size: 29px;
+    }
+
+    .reviews-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .review-card {
+        padding: 20px;
+    }
+
+    .reviews-footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formular recenzie | TravelGuide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="review-form-page">
+
+<header class="reviews-navbar">
+    <a th:href="@{/}" class="logo">Travel<span>Guide</span></a>
+
+    <nav>
+        <a th:href="@{/}">Pagina principală</a>
+        <a th:href="@{/recenzii}">Recenzii</a>
+    </nav>
+</header>
+
+<main class="review-form-container">
+
+    <div class="review-form-heading">
+        <p class="reviews-eyebrow">EXPERIENȚA TA CONTEAZĂ</p>
+
+        <h1 th:text="${recenzie.idRecenzie == null
+            ? 'Împărtășește experiența ta.'
+            : 'Editează recenzia.'}">
+            Împărtășește experiența ta.
+        </h1>
+
+        <p>
+            Povestește-ne despre locul vizitat și ajută-i pe ceilalți
+            să descopere destinații minunate.
+        </p>
+    </div>
+
+    <section class="review-form-card">
+
+        <div class="review-author-info">
+            <div class="review-author-icon">✧</div>
+            <div>
+                <strong>Recenzia ta</strong>
+                <p>Autorul va fi preluat automat din contul autentificat.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/recenzii/salveaza}"
+              th:object="${recenzie}"
+              method="post"
+              class="review-form">
+
+            <input type="hidden" th:field="*{idRecenzie}">
+
+            <div class="review-input-group">
+                <label for="atractie">Atracția vizitată</label>
+
+                <select id="atractie" th:field="*{atractie}" required>
+                    <option value="">Selectează atracția</option>
+                    <option th:each="atractie : ${atractii}"
+                            th:value="${atractie.idAtractie}"
+                            th:text="${atractie.nume}">
+                    </option>
+                </select>
+
+                <small>Alege locul despre care dorești să scrii.</small>
+            </div>
+
+            <div class="review-input-group">
+                <label for="nota">Ce notă îi acorzi?</label>
+
+                <input type="number"
+                       id="nota"
+                       th:field="*{nota}"
+                       min="1"
+                       max="5"
+                       placeholder="Introdu o notă de la 1 la 5"
+                       required>
+
+                <small>1 reprezintă o experiență slabă, iar 5 una excelentă.</small>
+            </div>
+
+            <div class="review-input-group">
+                <label for="comentariu">Experiența ta</label>
+
+                <textarea id="comentariu"
+                          th:field="*{comentariu}"
+                          rows="6"
+                          placeholder="Ce ți-a plăcut? Ce ai recomanda altor vizitatori?"
+                          required></textarea>
+
+                <small>Scrie câteva impresii care i-ar putea ajuta pe ceilalți călători.</small>
+            </div>
+
+            <button type="submit" class="review-form-submit">
+                <span th:text="${recenzie.idRecenzie == null
+                    ? 'Publică recenzia'
+                    : 'Salvează modificările'}">
+                    Publică recenzia
+                </span>
+                <span>→</span>
+            </button>
+
+        </form>
+
+    </section>
+
+    <a th:href="@{/recenzii}" class="review-form-back">
+        ← Înapoi la lista recenziilor
+    </a>
+
+</main>
+
+<footer class="reviews-footer">
+    <span class="footer-logo">TravelGuide</span>
+    <span>© 2026 TravelGuide. Descoperă locuri speciale.</span>
+</footer>
+
+</body>
+</html>
+
+/* =========================================
+   TRAVELGUIDE - CITIES CATALOG
+========================================= */
+
+.cities-page {
+    min-height: 100vh;
+    background: var(--cream);
+}
+
+.cities-container {
+    max-width: 1250px;
+    width: 82%;
+    margin: 0 auto;
+    padding: 85px 0 95px;
+}
+
+.cities-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid #deded4;
+}
+
+.cities-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 6vw, 66px);
+    font-weight: 500;
+    line-height: 1.12;
+    color: var(--green);
+    margin: 14px 0 18px;
+}
+
+.cities-hero h1 em {
+    color: var(--terracotta);
+}
+
+.cities-hero > div:first-child > p:last-child {
+    max-width: 550px;
+    color: #777e74;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.cities-count {
+    min-width: 125px;
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+}
+
+.cities-count span {
+    font-family: 'Playfair Display', serif;
+    font-size: 37px;
+}
+
+.cities-count small {
+    color: #e2b49c;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.cities-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 48px 0 28px;
+}
+
+.cities-toolbar h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    font-weight: 500;
+    color: var(--green);
+}
+
+.cities-toolbar p {
+    color: #858b82;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.cities-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.city-card {
+    min-width: 0;
+    background: var(--white);
+    border: 1px solid #e7e3d9;
+    display: flex;
+    flex-direction: column;
+    transition: transform .25s, box-shadow .25s;
+}
+
+.city-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 35px rgba(38, 63, 53, .09);
+}
+
+.city-card-top {
+    min-height: 95px;
+    padding: 20px 23px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: linear-gradient(135deg, #263f35, #526b59);
+    color: white;
+}
+
+.city-card-top > span:first-child {
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.city-symbol {
+    color: #e2b49c;
+    font-size: 24px;
+}
+
+.city-card-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.city-location {
+    color: var(--terracotta);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.city-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    font-weight: 500;
+    color: var(--green);
+    margin: 10px 0 13px;
+}
+
+.city-description {
+    min-height: 58px;
+    color: #777e74;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.city-card-footer {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #e8e5dc;
+}
+
+.city-card-footer a,
+.city-card-footer button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--green);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.city-card-footer button {
+    color: #b45e4c;
+}
+
+.city-card-footer a:hover,
+.city-card-footer button:hover {
+    text-decoration: underline;
+}
+
+.cities-empty {
+    padding: 65px 20px;
+    background: var(--white);
+    text-align: center;
+    border: 1px solid #e7e3d9;
+}
+
+.cities-empty h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--green);
+    font-weight: 500;
+}
+
+.cities-empty p {
+    margin-top: 10px;
+    color: #858b82;
+    font-size: 13px;
+}
+
+@media (max-width: 950px) {
+    .cities-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .cities-container {
+        width: 88%;
+        padding-top: 55px;
+    }
+
+    .cities-hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cities-count {
+        min-width: 95px;
+        min-height: 95px;
+    }
+
+    .cities-count span {
+        font-size: 29px;
+    }
+
+    .cities-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cities-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

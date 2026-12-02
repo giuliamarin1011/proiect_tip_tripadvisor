@@ -29,6 +29,12 @@ public class Atractie {
     @Column(name = "program")
     private String program;
 
+    @Column(name = "latitudine")
+    private Double latitudine;
+
+    @Column(name = "longitudine")
+    private Double longitudine;
+
     @Column(name = "pret_intrare")
     private BigDecimal pretIntrare;
 
@@ -82,6 +88,11 @@ public class Atractie {
     public void setProgram(String program) {
         this.program = program;
     }
+
+    public Double getLatitudine() { return latitudine; }
+    public void setLatitudine(Double latitudine) { this.latitudine = latitudine; }
+    public Double getLongitudine() { return longitudine; }
+    public void setLongitudine(Double longitudine) { this.longitudine = longitudine; }
 
     public BigDecimal getPretIntrare() {
         return pretIntrare;
