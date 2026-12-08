@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog transport - TravelGuide</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7f4;
+            color: #26352b;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin: 22px 0;
+            border-radius: 14px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.06);
+        }
+
+        input, select, textarea {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin: 8px 0 16px;
+            border: 1px solid #ccd7cc;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #315d43;
+            color: white;
+            border: 0;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e4e9e4;
+            text-align: left;
+        }
+
+        .success { color: #217342; }
+        .error { color: #b3261e; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Administrare catalog transport</h1>
+
+    <p>
+        Adaugă operatori și produse de transport pentru orice oraș
+        existent în TravelGuide.
+    </p>
+
+    <p class="success"
+       th:if="${mesajSucces}"
+       th:text="${mesajSucces}"></p>
+
+    <p class="error"
+       th:if="${mesajEroare}"
+       th:text="${mesajEroare}"></p>
+
+    <section class="card">
+        <h2>Adaugă operator de transport</h2>
+
+        <form th:action="@{/admin/catalog-transport/operator}"
+              method="post">
+
+            <label>Oraș</label>
+            <select name="idOras" required>
+                <option value="">Selectează orașul</option>
+                <option th:each="oras : ${orase}"
+                        th:value="${oras.idOras}"
+                        th:text="${oras.nume + ' (' + oras.tara + ')'}">
+                </option>
+            </select>
+
+            <label>Numele operatorului</label>
+            <input type="text" name="nume" maxlength="150" required>
+
+            <label>Website</label>
+            <input type="url" name="siteWeb" maxlength="500">
+
+            <label>Descriere</label>
+            <textarea name="descriere" maxlength="1000"></textarea>
+
+            <button type="submit">Adaugă operator</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Adaugă produs / tarif</h2>
+
+        <form th:action="@{/admin/catalog-transport/produs}"
+              method="post">
+
+            <label>Operator</label>
+            <select name="idOperator" required>
+                <option value="">Selectează operatorul</option>
+                <option th:each="operator : ${operatori}"
+                        th:if="${operator.activ}"
+                        th:value="${operator.idOperator}"
+                        th:text="${operator.oras.nume + ' - ' + operator.nume}">
+                </option>
+            </select>
+
+            <label>Denumirea produsului</label>
+            <input type="text" name="denumire"
+                   maxlength="150" required
+                   placeholder="Ex.: Călătorie urbană">
+
+            <label>Tip mijloc de transport</label>
+            <input type="text" name="tipMijloc"
+                   maxlength="80"
+                   placeholder="Autobuz, tramvai, metrou...">
+
+            <label>Categorie</label>
+            <input type="text" name="categorie"
+                   maxlength="80" required
+                   placeholder="STANDARD, REDUS, ABONAMENT...">
+
+            <label>Descriere</label>
+            <textarea name="descriere" maxlength="1000"></textarea>
+
+            <label>Preț</label>
+            <input type="number" name="pret"
+                   min="0.01" step="0.01" required>
+
+            <label>Monedă</label>
+            <select name="moneda" required>
+                <option value="RON">RON</option>
+                <option value="EUR">EUR</option>
+            </select>
+
+            <label>Durată în minute de la activare</label>
+            <input type="number" name="durataMinute"
+                   min="1" value="90" required>
+
+            <label>Număr de călătorii</label>
+            <input type="number" name="numarCalatorii"
+                   min="1" value="1" required>
+
+            <button type="submit">Adaugă produs</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Produse existente</h2>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                <tr>
+                    <th>Oraș</th>
+                    <th>Operator</th>
+                    <th>Produs</th>
+                    <th>Categorie</th>
+                    <th>Preț</th>
+                    <th>Călătorii</th>
+                    <th>Durată</th>
+                    <th>Disponibil</th>
+                    <th>Acțiune</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="produs : ${produse}">
+                    <td th:text="${produs.operator.oras.nume}"></td>
+                    <td th:text="${produs.operator.nume}"></td>
+                    <td th:text="${produs.denumire}"></td>
+                    <td th:text="${produs.categorie}"></td>
+                    <td th:text="${produs.pret + ' ' + produs.moneda}"></td>
+                    <td th:text="${produs.numarCalatorii}"></td>
+                    <td th:text="${produs.durataMinute + ' min'}"></td>
+                    <td th:text="${produs.activ ? 'Da' : 'Nu'}"></td>
+                    <td>
+                        <form th:action="@{/admin/catalog-transport/produs/{id}/disponibilitate(id=${produs.idProdus})}"
+                              method="post">
+                            <button type="submit"
+                                    th:text="${produs.activ ? 'Dezactivează' : 'Activează'}">
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <p><a th:href="@{/}">Înapoi la pagina principală</a></p>
+
+</div>
+</body>
+</html>

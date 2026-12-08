@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorite | TravelGuide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .fav-page {
+            max-width: 1150px;
+            margin: 55px auto;
+            padding: 0 24px;
+            color: var(--text, #263b35);
+        }
+
+        .fav-header {
+            margin-bottom: 35px;
+        }
+
+        .fav-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .fav-header p {
+            color: #777;
+            font-size: 15px;
+        }
+
+        .fav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .fav-card {
+            background: var(--white, white);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid #e8ebe7;
+            box-shadow: 0 5px 20px rgba(0,0,0,.04);
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .fav-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            margin: 0;
+        }
+
+        .fav-card p {
+            color: #777;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .fav-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: auto;
+            padding-top: 10px;
+        }
+
+        .fav-button {
+            display: inline-block;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font: inherit;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            background: #24785d;
+            color: white;
+        }
+
+        .fav-button:hover {
+            background: #195c46;
+        }
+
+        .fav-remove {
+            background: #f3e8e5;
+            color: #985b4e;
+        }
+
+        .fav-remove:hover {
+            background: #ead8d3;
+        }
+
+        .fav-empty {
+            background: white;
+            border: 1px solid #e8ebe7;
+            border-radius: 16px;
+            padding: 45px 25px;
+            text-align: center;
+        }
+
+        .fav-empty h2 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 10px;
+        }
+
+        .fav-message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #e8f4ed;
+            color: #246044;
+        }
+
+        @media (max-width: 600px) {
+            .fav-header h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a th:href="@{/}" class="logo">TravelGuide</a>
+
+    <nav class="user-menu">
+        <a th:href="@{/}" class="nav-button">Acasă</a>
+        <a th:href="@{/itinerarii}" class="nav-button">Itinerariile mele</a>
+        <a th:href="@{/favorite}" class="nav-button">Favorite</a>
+    </nav>
+</header>
+
+<main class="fav-page">
+
+    <div class="fav-header">
+        <h1>Atracțiile mele favorite</h1>
+        <p>Locurile pe care vrei să le păstrezi aproape și să le vizitezi.</p>
+    </div>
+
+    <div th:if="${mesajSucces}" class="fav-message"
+         th:text="${mesajSucces}"></div>
+
+    <div th:if="${favorite != null and !favorite.isEmpty()}"
+         class="fav-grid">
+
+        <article class="fav-card" th:each="fav : ${favorite}">
+
+            <h2 th:text="${fav.atractie.nume}">Numele atracției</h2>
+
+            <p th:text="${fav.atractie.adresa}">
+                Adresa atracției
+            </p>
+
+            <p th:if="${fav.atractie.descriere != null}"
+               th:text="${fav.atractie.descriere}">
+                Descriere
+            </p>
+
+            <div class="fav-actions">
+
+                <a class="fav-button"
+                   th:href="@{/atractii/detalii/{id}(id=${fav.atractie.idAtractie})}">
+                    Vezi atracția
+                </a>
+
+                <form th:action="@{/favorite/elimina/{id}(id=${fav.atractie.idAtractie})}"
+                      method="post">
+                    <button type="submit" class="fav-button fav-remove">
+                        Elimină
+                    </button>
+                </form>
+
+            </div>
+        </article>
+
+    </div>
+
+    <div th:if="${favorite == null or favorite.isEmpty()}"
+         class="fav-empty">
+        <h2>Nu ai încă atracții favorite</h2>
+        <p>Explorează atracțiile și salvează locurile care îți plac.</p>
+        <br>
+        <a th:href="@{/}" class="fav-button">Explorează atracțiile</a>
+    </div>
+
+</main>
+
+</body>
+</html>

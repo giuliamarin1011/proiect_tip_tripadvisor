@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biletele mele | TravelGuide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .tickets-page {
+            max-width: 1050px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .tickets-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .purchase-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.07);
+            margin-bottom: 35px;
+        }
+
+        .ticket-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .ticket-option {
+            flex: 1;
+            min-width: 220px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+        }
+
+        .ticket-option input {
+            margin-right: 8px;
+        }
+
+        .ticket-option h3 {
+            margin: 12px 0 5px;
+        }
+
+        .purchase-button {
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ticket-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .ticket-card {
+            padding: 22px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.07);
+            border-left: 5px solid #2563eb;
+        }
+
+        .ticket-card h3 {
+            margin-top: 0;
+        }
+
+        .ticket-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .ticket-status.ACTIV {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ticket-status.EXPIRAT {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ticket-status.VALIDAT {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .ticket-status.GENERAT {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .ticket-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+        }
+
+        .ticket-notice {
+            padding: 14px;
+            margin-bottom: 20px;
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 8px;
+        }
+
+        .flash-success {
+            padding: 13px;
+            margin-bottom: 15px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 8px;
+        }
+
+        .flash-error {
+            padding: 13px;
+            margin-bottom: 15px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+        }
+
+        .empty-tickets {
+            text-align: center;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="tickets-page">
+
+    <header class="tickets-header">
+        <h1>Biletele mele</h1>
+        <p>Gestionează biletele demonstrative generate în TravelGuide.</p>
+    </header>
+
+    <div th:if="${mesajSucces}" class="flash-success"
+         th:text="${mesajSucces}"></div>
+
+    <div th:if="${mesajEroare}" class="flash-error"
+         th:text="${mesajEroare}"></div>
+
+    <div class="ticket-notice">
+        <strong>Important:</strong>
+        Acestea sunt bilete demonstrative pentru proiectul TravelGuide.
+        Nu reprezintă titluri oficiale de călătorie și nu pot fi folosite
+        în mijloacele de transport reale.
+    </div>
+
+
+    <section class="purchase-card">
+        <h2>Cumpără un bilet de transport</h2>
+
+        <div th:if="${#lists.isEmpty(produse)}">
+            <p>Momentan nu există bilete disponibile.</p>
+        </div>
+
+        <form th:unless="${#lists.isEmpty(produse)}"
+              th:action="@{/plati/checkout}"
+              method="post">
+
+            <h3>Alege produsul dorit</h3>
+
+            <div th:each="produs : ${produse}"
+                 style="padding: 14px; margin: 12px 0;
+                    border: 1px solid #dce5dc; border-radius: 12px;">
+
+                <label style="display: block; cursor: pointer;">
+
+                    <input type="radio"
+                           name="idProdus"
+                           th:value="${produs.idProdus}"
+                           required>
+
+                    <strong th:text="${produs.denumire}"></strong>
+
+                    <span th:text="${' — ' + produs.pret + ' ' + produs.moneda}">
+                </span>
+
+                    <br>
+
+                    <span th:text="${produs.operator.oras.nume
+                    + ' · ' + produs.operator.nume}">
+                </span>
+
+                    <br>
+
+                    <span th:text="${produs.tipMijloc}"></span>
+
+                    <br>
+
+                    <span th:text="${produs.numarCalatorii
+                    + ' călătorii · '
+                    + produs.durataMinute + ' minute de la activare'}">
+                </span>
+
+                    <br>
+
+                    <small th:text="${produs.descriere}"></small>
+
+                </label>
+            </div>
+
+            <button type="submit">
+                Continuă către plata cu cardul
+            </button>
+
+        </form>
+    </section>
+
+
+    <section>
+        <h2>Istoricul biletelor</h2>
+
+        <div th:if="${#lists.isEmpty(bilete)}" class="empty-tickets">
+            <h3>Nu ai încă bilete.</h3>
+            <p>Generează primul tău bilet demonstrativ folosind formularul de mai sus.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(bilete)}" class="ticket-list">
+
+            <article class="ticket-card" th:each="bilet : ${bilete}">
+
+                <h3 th:text="${'Bilet #' + bilet.idBilet}">
+                    Bilet
+                </h3>
+
+                <p>
+                    <strong>Tip:</strong>
+                    <span th:text="${bilet.tipBilet}"></span>
+                </p>
+
+                <p>
+                    <strong>Preț:</strong>
+                    <span th:text="${bilet.pret + ' RON'}"></span>
+                </p>
+
+                <p>
+                    <strong>Durată:</strong>
+                    <span th:text="${bilet.durataMinute + ' minute'}"></span>
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="ticket-status"
+                          th:classappend="${bilet.status}"
+                          th:text="${bilet.status}">
+                    </span>
+                </p>
+
+                <a class="ticket-link"
+                   th:href="@{/bilete/{id}(id=${bilet.idBilet})}">
+                    Vezi biletul
+                </a>
+
+            </article>
+
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>

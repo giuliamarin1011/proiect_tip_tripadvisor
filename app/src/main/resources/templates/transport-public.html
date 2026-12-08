@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transport public | TravelGuide</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        .transport-page {
+            max-width: 1100px;
+            margin: 55px auto;
+            padding: 0 24px;
+        }
+
+        .transport-heading {
+            margin-bottom: 32px;
+        }
+
+        .transport-heading .eyebrow {
+            color: #63856e;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+
+        .transport-heading h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            color: #203d2b;
+            margin: 12px 0;
+        }
+
+        .transport-heading p {
+            color: #777;
+            line-height: 1.7;
+        }
+
+        .search-card {
+            background: white;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 8px 35px rgba(0,0,0,0.07);
+            margin-bottom: 38px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            font-weight: 700;
+            color: #304b38;
+        }
+
+        .form-group input {
+            padding: 15px;
+            border: 1px solid #dce4dd;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            border-color: #63856e;
+            box-shadow: 0 0 0 3px rgba(99,133,110,0.12);
+        }
+
+        .search-button {
+            margin-top: 25px;
+            padding: 15px 28px;
+            background: #315b3e;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .search-button:hover {
+            background: #24452e;
+        }
+
+        .error-message,
+        .info-message {
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            background: #fff0ef;
+            color: #a53c35;
+            border: 1px solid #f1ceca;
+        }
+
+        .info-message {
+            background: #f0f5f0;
+            color: #315b3e;
+            border: 1px solid #d9e5d9;
+        }
+
+        .results-heading {
+            margin: 35px 0 20px;
+            font-family: 'Playfair Display', serif;
+            color: #203d2b;
+            font-size: 28px;
+        }
+
+        /* HARTA */
+
+        .map-container {
+            background: white;
+            padding: 15px;
+            border-radius: 18px;
+            box-shadow: 0 8px 35px rgba(0,0,0,0.07);
+            margin-bottom: 30px;
+        }
+
+        #transportMap {
+            width: 100%;
+            height: 440px;
+            border-radius: 12px;
+            z-index: 1;
+        }
+
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            padding: 15px 5px 5px;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .legend-color {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .map-warning {
+            padding: 13px;
+            margin-top: 12px;
+            border-radius: 9px;
+            background: #fff8e9;
+            color: #846322;
+            font-size: 13px;
+        }
+
+        /* CARDURI RUTE */
+
+        .route-card {
+            background: white;
+            border: 1px solid #e6ebe6;
+            border-radius: 17px;
+            padding: 26px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.035);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .route-card:hover {
+            border-color: #8eaa94;
+            transform: translateY(-2px);
+        }
+
+        .route-card.selected {
+            border: 2px solid #315b3e;
+            box-shadow: 0 5px 22px rgba(49,91,62,0.12);
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .route-header h3 {
+            color: #315b3e;
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .route-duration {
+            background: #edf4ed;
+            color: #315b3e;
+            padding: 10px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .route-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .summary-item {
+            background: #f6f8f6;
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 0;
+        }
+
+        .summary-label {
+            display: block;
+            color: #7b857d;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            display: block;
+            color: #263d2d;
+            font-size: 19px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-date {
+            display: block;
+            color: #818981;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .route-steps {
+            border-top: 1px solid #e9eee9;
+            padding-top: 20px;
+        }
+
+        .route-steps h4 {
+            color: #304b38;
+            margin: 0 0 18px;
+            font-size: 16px;
+        }
+
+        .route-step {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0f2f0;
+        }
+
+        .route-step:last-child {
+            border-bottom: none;
+        }
+
+        .step-number {
+            min-width: 29px;
+            height: 29px;
+            background: #edf4ed;
+            color: #315b3e;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .step-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .step-description {
+            color: #34443a;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .transport-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .transport-tag {
+            background: #f1f3f1;
+            color: #315b3e;
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .select-route-hint {
+            color: #63856e;
+            font-size: 13px;
+            margin: 12px 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #315b3e;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        @media(max-width: 800px) {
+            .route-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .transport-heading h1 {
+                font-size: 32px;
+            }
+
+            .search-card {
+                padding: 22px;
+            }
+
+            .route-card {
+                padding: 18px;
+            }
+
+            #transportMap {
+                height: 350px;
+            }
+
+            .summary-value {
+                font-size: 17px;
+            }
+        }
+
+        @media(max-width: 420px) {
+            .route-summary {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .summary-item {
+                padding: 11px;
+            }
+
+            .summary-value {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="/" class="logo">Travel<span>Guide.</span></a>
+
+    <nav>
+        <a href="/">Acasă</a>
+        <a href="/orase">Orașe</a>
+        <a href="/atractii">Atracții</a>
+        <a href="/transport-public">Transport public</a>
+    </nav>
+
+    <div class="user-menu">
+        <a href="/login" class="nav-button">Autentificare</a>
+    </div>
+
+</header>
+
+<main class="transport-page">
+
+    <section class="transport-heading">
+
+        <p class="eyebrow">PLANIFICĂ-ȚI CĂLĂTORIA</p>
+
+        <h1>Unde vrei să ajungi?</h1>
+
+        <p>
+            Introdu punctul de plecare și destinația.
+            TravelGuide va căuta variantele disponibile
+            de transport public pentru călătoria ta.
+        </p>
+
+    </section>
+
+    <section class="search-card">
+
+        <div class="error-message"
+             th:if="${eroare}"
+             th:text="${eroare}">
+        </div>
+
+        <div class="info-message"
+             th:if="${mesaj}"
+             th:text="${mesaj}">
+        </div>
+
+        <form th:action="@{/transport-public/cauta}"
+              method="post">
+
+            <div class="search-grid">
+
+                <div class="form-group">
+
+                    <label for="plecare">
+                        📍 Punct de plecare
+                    </label>
+
+                    <input type="text"
+                           id="plecare"
+                           name="plecare"
+                           placeholder="Ex: Piața Unirii, București"
+                           th:value="${plecare}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="destinatie">
+                        🏁 Destinație
+                    </label>
+
+                    <input type="text"
+                           id="destinatie"
+                           name="destinatie"
+                           placeholder="Ex: Gara de Nord, București"
+                           th:value="${destinatie}"
+                           required>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="search-button">
+                Caută variante de transport →
+            </button>
+
+        </form>
+
+    </section>
+
+    <section th:if="${rute != null and !#lists.isEmpty(rute)}">
+
+        <h2 class="results-heading">
+            Variante de transport
+        </h2>
+
+        <!-- HARTA -->
+
+        <div class="map-container">
+
+            <div id="transportMap"></div>
+
+            <div class="map-legend">
+
+                <div class="legend-item">
+                    <span class="legend-color"
+                          style="background:#218838"></span>
+                    Plecare
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color"
+                          style="background:#dc3545"></span>
+                    Destinație
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color"
+                          style="background:#315b3e"></span>
+                    Stații intermediare
+                </div>
+
+            </div>
+
+            <div class="map-warning"
+                 id="mapWarning"
+                 style="display:none;">
+
+                Nu există geometrie disponibilă pentru afișarea
+                traseului pe hartă. Informațiile despre variante
+                sunt afișate în continuare.
+
+            </div>
+
+        </div>
+
+        <p class="select-route-hint">
+            Selectează o variantă pentru a evidenția traseul
+            corespunzător pe hartă.
+        </p>
+
+        <!-- CARDURILE VARIANTELOR -->
+
+        <article class="route-card"
+                 th:each="ruta, iter : ${rute}"
+                 th:attr="data-route-index=${iter.index}">
+
+            <div class="route-header">
+
+                <h3 th:text="'Varianta ' + (${iter.index + 1})">
+                    Varianta 1
+                </h3>
+
+                <span class="route-duration"
+                      th:text="${ruta.durata}">
+                    30 min
+                </span>
+
+            </div>
+
+            <!-- INFORMAȚII PRINCIPALE -->
+
+            <div class="route-summary">
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        DISTANȚĂ
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${ruta.distanta}">
+                        5 km
+                    </span>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        PLECARE
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${#strings.substringBefore(ruta.plecare, ' · ')}">
+                        08:46
+                    </span>
+
+                    <span class="summary-date"
+                          th:text="${#strings.contains(ruta.plecare, ' · ')} ? ${#strings.substringAfter(ruta.plecare, ' · ')} : ''">
+                    </span>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        SOSIRE
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${#strings.substringBefore(ruta.sosire, ' · ')}">
+                        19:50
+                    </span>
+
+                    <span class="summary-date"
+                          th:text="${#strings.contains(ruta.sosire, ' · ')} ? ${#strings.substringAfter(ruta.sosire, ' · ')} : ''">
+                    </span>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        MIJLOACE DE TRANSPORT
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${#lists.size(ruta.mijloaceTransport)}">
+                        2
+                    </span>
+
+                    <span class="summary-date">
+                        tipuri de transport
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- PAȘII CĂLĂTORIEI -->
+
+            <div class="route-steps">
+
+                <h4>Traseul călătoriei</h4>
+
+                <div class="route-step"
+                     th:each="pas, pasIter : ${ruta.pasi}">
+
+                    <span class="step-number"
+                          th:text="${pasIter.index + 1}">
+                        1
+                    </span>
+
+                    <div class="step-content">
+
+                        <div class="step-description"
+                             th:text="${pas}">
+                            Detalii traseu
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ETICHETE TRANSPORT -->
+
+            <div class="transport-tags"
+                 th:if="${ruta.mijloaceTransport != null and !#lists.isEmpty(ruta.mijloaceTransport)}">
+
+                <span class="transport-tag"
+                      th:each="mijloc : ${ruta.mijloaceTransport}"
+                      th:text="${mijloc}">
+                    Autobuz
+                </span>
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <a href="/" class="back-link">
+        ← Înapoi la pagina principală
+    </a>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script th:if="${rute != null and !#lists.isEmpty(rute)}"
+        th:inline="javascript">
+
+    const ruteDate = /*[[${rute}]]*/ [];
+
+    const culori = [
+        "#315b3e",
+        "#2471a3",
+        "#a65d28",
+        "#8055a0",
+        "#168b83"
+    ];
+
+    const harta = L.map("transportMap").setView(
+        [45.9432, 24.9668],
+        7
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&copy; OpenStreetMap contributors",
+            maxZoom: 19
+        }
+    ).addTo(harta);
+
+    const straturiRute = [];
+    let limiteHarta = [];
+
+    function coordonataValida(punct) {
+
+        return punct
+            && Number.isFinite(Number(punct.latitudine))
+            && Number.isFinite(Number(punct.longitudine))
+            && Number(punct.latitudine) >= -90
+            && Number(punct.latitudine) <= 90
+            && Number(punct.longitudine) >= -180
+            && Number(punct.longitudine) <= 180;
+    }
+
+    function selecteazaVarianta(index) {
+
+        straturiRute.forEach((strat, i) => {
+
+            strat.eachLayer(layer => {
+
+                if (layer instanceof L.Polyline) {
+                    layer.setStyle({
+                        weight: i === index ? 7 : 4,
+                        opacity: i === index ? 1 : 0.35
+                    });
+                }
+
+            });
+
+            if (i === index) {
+                strat.bringToFront();
+            }
+
+        });
+
+        document.querySelectorAll(".route-card").forEach(
+            (card, i) => {
+                card.classList.toggle("selected", i === index);
+            }
+        );
+
+        const stratSelectat = straturiRute[index];
+
+        if (stratSelectat && stratSelectat.getBounds().isValid()) {
+
+            harta.fitBounds(
+                stratSelectat.getBounds(),
+                {
+                    padding: [40, 40]
+                }
+            );
+
+        }
+    }
+
+    ruteDate.forEach((ruta, index) => {
+
+        const culoare = culori[index % culori.length];
+
+        const strat = L.featureGroup();
+
+        const geometrie = Array.isArray(ruta.geometrie)
+            ? ruta.geometrie
+            : [];
+
+        const statii = Array.isArray(ruta.statii)
+            ? ruta.statii
+            : [];
+
+        const puncte = geometrie
+            .filter(coordonataValida)
+            .map(punct => [
+                Number(punct.latitudine),
+                Number(punct.longitudine)
+            ]);
+
+        if (puncte.length >= 2) {
+
+            const linie = L.polyline(
+                puncte,
+                {
+                    color: culoare,
+                    weight: 5,
+                    opacity: 0.9
+                }
+            );
+
+            linie.addTo(strat);
+
+            const inceput = puncte[0];
+            const sfarsit = puncte[puncte.length - 1];
+
+            L.marker(inceput)
+                .bindPopup("Punct de plecare")
+                .addTo(strat);
+
+            L.marker(sfarsit)
+                .bindPopup("Destinație")
+                .addTo(strat);
+
+            statii.forEach(statie => {
+
+                if (!coordonataValida(statie)) {
+                    return;
+                }
+
+                const pozitie = [
+                    Number(statie.latitudine),
+                    Number(statie.longitudine)
+                ];
+
+                const numeStatie =
+                    statie.nume || "Stație intermediară";
+
+                L.circleMarker(
+                    pozitie,
+                    {
+                        radius: 6,
+                        color: "#315b3e",
+                        fillColor: "#ffffff",
+                        fillOpacity: 1,
+                        weight: 3
+                    }
+                )
+                .bindPopup(numeStatie)
+                .addTo(strat);
+
+            });
+
+            limiteHarta.push(...puncte);
+
+        }
+
+        strat.addTo(harta);
+
+        straturiRute.push(strat);
+
+    });
+
+    if (limiteHarta.length > 0) {
+
+        harta.fitBounds(
+            L.latLngBounds(limiteHarta),
+            {
+                padding: [40, 40]
+            }
+        );
+
+    } else {
+
+        document.getElementById("mapWarning").style.display = "block";
+
+    }
+
+    document.querySelectorAll(".route-card").forEach(
+        (card, index) => {
+
+            card.addEventListener("click", () => {
+                selecteazaVarianta(index);
+            });
+
+        }
+    );
+
+    if (ruteDate.length > 0) {
+        selecteazaVarianta(0);
+    }
+
+    setTimeout(() => {
+        harta.invalidateSize();
+    }, 300);
+
+</script>
+
+</body>
+</html>

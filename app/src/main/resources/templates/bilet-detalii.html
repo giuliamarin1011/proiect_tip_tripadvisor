@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalii bilet | TravelGuide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .ticket-details-page {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .ticket-details-card {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 5px 25px rgba(0,0,0,.08);
+        }
+
+        .ticket-details-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .ticket-details-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .ticket-information {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .information-item {
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .information-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .ticket-status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            background: #e2e8f0;
+        }
+
+        .ticket-status.ACTIV {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ticket-status.GENERAT {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .ticket-status.EXPIRAT {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ticket-status.VALIDAT {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .ticket-qr {
+            margin: 35px auto;
+            padding: 25px;
+            max-width: 380px;
+            text-align: center;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+        }
+
+        .ticket-qr img {
+            display: block;
+            width: 250px;
+            max-width: 100%;
+            height: auto;
+            margin: 20px auto;
+        }
+
+        .ticket-qr-note {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .ticket-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .ticket-button {
+            display: inline-block;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ticket-button:hover {
+            background: #1d4ed8;
+        }
+
+        .ticket-button.secondary {
+            background: #64748b;
+        }
+
+        .ticket-warning {
+            margin-top: 20px;
+            padding: 14px;
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .ticket-details-card {
+                padding: 20px;
+            }
+
+            .ticket-information {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="ticket-details-page">
+
+    <div class="ticket-details-card">
+
+        <header class="ticket-details-header">
+            <h1>Biletul meu</h1>
+            <p th:text="${'Bilet #' + bilet.idBilet}">Bilet</p>
+        </header>
+
+        <div class="ticket-information">
+
+            <div class="information-item">
+                <strong>Tip bilet</strong>
+                <span th:text="${bilet.tipBilet}"></span>
+            </div>
+
+            <div class="information-item">
+                <strong>Preț</strong>
+                <span th:text="${bilet.pret + ' RON'}"></span>
+            </div>
+
+            <div class="information-item">
+                <strong>Durată</strong>
+                <span th:text="${bilet.durataMinute + ' minute'}"></span>
+            </div>
+
+            <div class="information-item">
+                <strong>Status</strong>
+                <span class="ticket-status"
+                      th:classappend="${bilet.status}"
+                      th:text="${bilet.status}">
+                </span>
+            </div>
+
+            <div class="information-item">
+                <strong>Data creării</strong>
+                <span th:if="${bilet.dataCrearii != null}"
+                      th:text="${#temporals.format(bilet.dataCrearii, 'dd.MM.yyyy HH:mm')}">
+                </span>
+                <span th:if="${bilet.dataCrearii == null}">
+                    Indisponibilă
+                </span>
+            </div>
+
+            <div class="information-item">
+                <strong>Data activării</strong>
+                <span th:if="${bilet.dataActivarii != null}"
+                      th:text="${#temporals.format(bilet.dataActivarii, 'dd.MM.yyyy HH:mm')}">
+                </span>
+                <span th:if="${bilet.dataActivarii == null}">
+                    Neactivat
+                </span>
+            </div>
+
+            <div class="information-item">
+                <strong>Data expirării</strong>
+                <span th:if="${bilet.dataExpirarii != null}"
+                      th:text="${#temporals.format(bilet.dataExpirarii, 'dd.MM.yyyy HH:mm')}">
+                </span>
+                <span th:if="${bilet.dataExpirarii == null}">
+                    Nespecificată
+                </span>
+            </div>
+
+            <div class="information-item">
+                <strong>Data validării</strong>
+                <span th:if="${bilet.dataValidarii != null}"
+                      th:text="${#temporals.format(bilet.dataValidarii, 'dd.MM.yyyy HH:mm')}">
+                </span>
+                <span th:if="${bilet.dataValidarii == null}">
+                    Nevalidat
+                </span>
+            </div>
+
+        </div>
+
+        <section class="ticket-qr">
+            <h2>Codul QR</h2>
+
+            <p>Acesta este codul unic asociat biletului tău.</p>
+
+            <img th:src="@{/bilete/{id}/qr(id=${bilet.idBilet})}"
+                 alt="Cod QR bilet">
+
+            <p class="ticket-qr-note">
+                Codul QR este utilizat pentru identificarea și verificarea
+                biletului în aplicația TravelGuide.
+            </p>
+        </section>
+
+        <div th:if="${bilet.status == 'GENERAT'}">
+            <form th:action="@{/bilete/{id}/activeaza(id=${bilet.idBilet})}"
+                  method="post"
+                  class="ticket-actions">
+
+                <button type="submit" class="ticket-button">
+                    Activează biletul
+                </button>
+
+            </form>
+
+            <div class="ticket-warning">
+                Valabilitatea de 90 de minute începe din momentul activării.
+            </div>
+        </div>
+
+        <div th:if="${bilet.status == 'ACTIV'}"
+             class="ticket-warning">
+            Biletul este activ. Verifică data expirării înainte de utilizare.
+        </div>
+
+        <div th:if="${bilet.status == 'EXPIRAT'}"
+             class="ticket-warning">
+            Perioada de valabilitate a acestui bilet a expirat.
+        </div>
+
+        <div th:if="${bilet.status == 'VALIDAT'}"
+             class="ticket-warning">
+            Acest bilet a fost deja validat și nu mai poate fi utilizat.
+        </div>
+
+        <div class="ticket-actions">
+            <a th:href="@{/bilete/mele}"
+               class="ticket-button secondary">
+                Înapoi la biletele mele
+            </a>
+        </div>
+
+        <div class="ticket-warning">
+            Bilet demonstrativ TravelGuide. Nu reprezintă un titlu oficial
+            de călătorie și nu poate fi utilizat în transportul public real.
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

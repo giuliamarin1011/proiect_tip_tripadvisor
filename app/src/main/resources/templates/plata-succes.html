@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plată | TravelGuide</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<main style="max-width:650px;margin:80px auto;padding:30px;text-align:center;">
+
+  <h1>Plata a fost procesată</h1>
+
+  <div th:if="${plata.status == 'CONFIRMATA'}">
+    <p>Plata ta a fost confirmată cu succes.</p>
+    <p>Biletul digital a fost generat.</p>
+
+    <a th:href="@{/bilete/mele}">
+      Vezi biletele mele
+    </a>
+  </div>
+
+  <div th:if="${plata.status != 'CONFIRMATA'}">
+    <p>Plata este încă în curs de confirmare.</p>
+    <p>Verifică din nou secțiunea „Biletele mele” în câteva momente.</p>
+  </div>
+
+</main>
+
+</body>
+</html>

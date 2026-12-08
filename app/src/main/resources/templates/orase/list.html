@@ -1,82 +1,313 @@
-
 <!DOCTYPE html>
-<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<html lang="ro"
+      xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Orașe | TravelGuide</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f8f8f5;
+            color: #263b35;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .cities-container {
+            max-width: 1180px;
+            margin: 45px auto;
+            padding: 0 24px 70px;
+        }
+
+        .cities-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .cities-heading span {
+            color: #24785d;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .cities-heading h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin: 8px 0;
+        }
+
+        .cities-heading p {
+            color: #718078;
+            margin: 0;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .admin-button {
+            display: inline-block;
+            padding: 12px 17px;
+            border-radius: 9px;
+            background: #24785d;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .admin-button.secondary {
+            background: #e8eee8;
+            color: #263b35;
+        }
+
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 24px;
+        }
+
+        .city-card {
+            overflow: hidden;
+            background: white;
+            border: 1px solid #e8ebe5;
+            border-radius: 17px;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .city-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(38, 59, 53, .08);
+        }
+
+        .city-image {
+            width: 100%;
+            height: 205px;
+            object-fit: cover;
+            display: block;
+            background: #e9eee9;
+        }
+
+        .city-image-placeholder {
+            height: 205px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #dce8df, #edf2ed);
+            color: #668072;
+            font-size: 45px;
+        }
+
+        .city-content {
+            padding: 23px;
+        }
+
+        .city-location {
+            color: #24785d;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .city-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            margin: 10px 0;
+        }
+
+        .city-content p {
+            color: #718078;
+            line-height: 1.7;
+            font-size: 14px;
+            min-height: 48px;
+        }
+
+        .city-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #24785d;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .city-admin {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #edf0eb;
+        }
+
+        .city-admin a,
+        .city-admin button {
+            padding: 9px 12px;
+            border-radius: 7px;
+            border: none;
+            background: #edf2ed;
+            color: #263b35;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .city-admin button {
+            background: #fff0ed;
+            color: #a33b2c;
+        }
+
+        .alert {
+            padding: 14px 17px;
+            margin-bottom: 20px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            color: #195c46;
+            background: #eaf5ee;
+        }
+
+        .alert-error {
+            color: #9c3026;
+            background: #fff0ed;
+        }
+
+        .empty-state {
+            background: white;
+            border: 1px solid #e8ebe5;
+            border-radius: 16px;
+            padding: 45px 25px;
+            text-align: center;
+            color: #718078;
+        }
+
+        @media (max-width: 600px) {
+            .cities-heading h1 {
+                font-size: 33px;
+            }
+        }
+    </style>
 </head>
 
-<body class="cities-page">
+<body>
 
 <header class="reviews-navbar">
+
     <a th:href="@{/}" class="logo">Travel<span>Guide</span></a>
 
     <nav>
         <a th:href="@{/}">Pagina principală</a>
+        <a th:href="@{/orase}">Orașe</a>
         <a th:href="@{/atractii}">Atracții</a>
         <a th:href="@{/recenzii}">Recenzii</a>
-        <a th:if="${isAdmin}" th:href="@{/administrare}">Administrare</a>
     </nav>
+
 </header>
 
 <main class="cities-container">
 
-    <section class="cities-hero">
+    <div th:if="${mesajSucces}"
+         class="alert alert-success"
+         th:text="${mesajSucces}">
+    </div>
+
+    <div th:if="${mesajEroare}"
+         class="alert alert-error"
+         th:text="${mesajEroare}">
+    </div>
+
+    <section class="cities-heading">
+
         <div>
-            <p class="reviews-eyebrow">DESCOPERĂ ROMÂNIA ȘI NU NUMAI</p>
-            <h1>Orașe de <em>descoperit.</em></h1>
-            <p>
-                Explorează orașele disponibile pe TravelGuide și
-                descoperă locurile care merită vizitate.
-            </p>
+            <span>DESCOPERĂ ROMÂNIA ȘI NU NUMAI</span>
+            <h1>Explorează orașele</h1>
+            <p>Descoperă destinații, locuri speciale și atracții turistice.</p>
         </div>
 
-        <div class="cities-count">
-            <span th:text="${#lists.size(orase)}">0</span>
-            <small>ORAȘE</small>
+        <div class="admin-actions" th:if="${isAdmin}">
+
+            <a th:href="@{/orase/nou}" class="admin-button">
+                + Adaugă oraș
+            </a>
+
+            <form th:action="@{/orase/coordoneaza-toate}"
+                  method="post">
+
+                <button type="submit"
+                        class="admin-button secondary">
+                    Completează coordonatele
+                </button>
+
+            </form>
+
         </div>
+
     </section>
 
-    <section class="cities-toolbar">
-        <div>
-            <h2>Destinații disponibile</h2>
-            <p>Alege un oraș și începe să explorezi.</p>
-        </div>
+    <div class="cities-grid"
+         th:if="${!#lists.isEmpty(orase)}">
 
-        <a th:if="${isAdmin}"
-           th:href="@{/orase/nou}"
-           class="review-add-button">
-            + Adaugă un oraș
-        </a>
-    </section>
+        <article class="city-card"
+                 th:each="oras : ${orase}">
 
-    <section class="cities-grid">
+            <img th:if="${fotografiiCoperta[oras.idOras] != null}"
+                 class="city-image"
+                 th:src="@{/fotografii-oras/{id}(id=${fotografiiCoperta[oras.idOras].idFotografie})}"
+                 th:alt="'Fotografie ' + ${oras.nume}">
 
-        <article class="city-card" th:each="oras : ${orase}">
-
-            <div class="city-card-top">
-                <span>DESTINAȚIE</span>
-                <span class="city-symbol">✧</span>
+            <div th:unless="${fotografiiCoperta[oras.idOras] != null}"
+                 class="city-image-placeholder">
+                🏙️
             </div>
 
-            <div class="city-card-body">
+            <div class="city-content">
 
-                <p class="city-location"
-                   th:text="${oras.judet + ', ' + oras.tara}">
-                    Județ, Țară
+                <span class="city-location"
+                      th:text="${oras.judet != null ? oras.judet + ' · ' + oras.tara : oras.tara}">
+                    Județ · Țară
+                </span>
+
+                <h2 th:text="${oras.nume}">
+                    Numele orașului
+                </h2>
+
+                <p th:text="${oras.descriere != null && !oras.descriere.isBlank()
+                    ? oras.descriere
+                    : 'Descoperă atracțiile și locurile speciale ale acestui oraș.'}">
+                    Descrierea orașului
                 </p>
 
-                <h2 th:text="${oras.nume}">Numele orașului</h2>
+                <a class="city-link"
+                   th:href="@{/orase/{id}(id=${oras.idOras})}">
+                    Descoperă orașul →
+                </a>
 
-                <p class="city-description"
-                   th:text="${oras.descriere}">
-                    Descrierea orașului.
-                </p>
-
-                <div class="city-card-footer" th:if="${isAdmin}">
+                <div class="city-admin" th:if="${isAdmin}">
 
                     <a th:href="@{/orase/editeaza/{id}(id=${oras.idOras})}">
                         Editează
@@ -84,9 +315,12 @@
 
                     <form th:action="@{/orase/sterge/{id}(id=${oras.idOras})}"
                           method="post"
-                          onsubmit="return confirm('Sigur dorești să ștergi acest oraș?')">
+                          onsubmit="return confirm('Sigur dorești să ștergi acest oraș și fotografiile sale?');">
 
-                        <button type="submit">Șterge</button>
+                        <button type="submit">
+                            Șterge
+                        </button>
+
                     </form>
 
                 </div>
@@ -95,23 +329,20 @@
 
         </article>
 
-    </section>
-
-    <div class="cities-empty" th:if="${#lists.isEmpty(orase)}">
-        <h2>Nu există orașe disponibile momentan.</h2>
-        <p>Revino mai târziu pentru a descoperi noi destinații.</p>
     </div>
 
-    <a th:href="@{/}" class="reviews-back">
-        ← Înapoi la pagina principală
-    </a>
+    <div class="empty-state"
+         th:if="${#lists.isEmpty(orase)}">
+
+        <h2>Nu există încă orașe.</h2>
+
+        <p>
+            Momentan nu au fost adăugate destinații.
+        </p>
+
+    </div>
 
 </main>
-
-<footer class="reviews-footer">
-    <span class="footer-logo">TravelGuide</span>
-    <span>© 2026 TravelGuide. Descoperă locuri speciale.</span>
-</footer>
 
 </body>
 </html>

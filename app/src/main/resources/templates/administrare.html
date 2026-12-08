@@ -1,11 +1,81 @@
 
 <!DOCTYPE html>
 <html lang="ro" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TravelGuide | Administrare</title>
+
+    <title>TravelGuide | Panou de administrare</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .admin-page {
+            max-width: 1250px;
+            margin: 60px auto;
+            padding: 0 25px;
+        }
+
+        .admin-heading {
+            margin-bottom: 45px;
+        }
+
+        .admin-section-title {
+            margin: 45px 0 20px;
+            font-size: 23px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .admin-card {
+            text-decoration: none;
+            color: inherit;
+            min-height: 190px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,.09);
+        }
+
+        .admin-card h2 {
+            margin: 12px 0;
+        }
+
+        .admin-card p {
+            line-height: 1.6;
+        }
+
+        .admin-link {
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        .admin-notice {
+            padding: 18px 22px;
+            background: #edf4ed;
+            border-radius: 12px;
+            margin-top: 35px;
+            line-height: 1.7;
+        }
+
+        .admin-back {
+            display: inline-block;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 600px) {
+            .admin-page {
+                margin: 30px auto;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -17,6 +87,7 @@
     <nav>
         <a href="/">Pagina principală</a>
         <a href="/atractii">Atracții</a>
+        <a href="/orase">Orașe</a>
     </nav>
 
     <div class="user-menu">
@@ -31,25 +102,31 @@
 
 </header>
 
+
 <main class="admin-page">
 
     <section class="admin-heading">
 
         <p class="eyebrow dark">TRAVELGUIDE · PANOU DE CONTROL</p>
 
-        <h1>Bine ai venit în administrare.</h1>
+        <h1>Panou de administrare</h1>
 
         <p>
-            Acesta este spațiul tău de administrare.
-            De aici poți gestiona toate informațiile
-            și funcționalitățile platformei TravelGuide.
+            Bine ai venit în zona de administrare TravelGuide.
+            De aici poți gestiona destinațiile, atracțiile,
+            utilizatorii, transportul, biletele și conținutul platformei.
         </p>
 
         <p class="admin-index">
-            ACCES ADMINISTRATOR · TOATE PERMISIUNILE
+            ACCES ADMINISTRATOR · TOATE SECȚIUNILE
         </p>
 
     </section>
+
+
+    <!-- DESTINAȚII ȘI CONȚINUT -->
+
+    <h2 class="admin-section-title">Destinații și conținut turistic</h2>
 
     <section class="admin-grid">
 
@@ -57,75 +134,167 @@
             <span class="admin-icon">⌖</span>
             <span class="admin-index">01 / LOCAȚII</span>
             <h2>Orașe</h2>
-            <p>Gestionează orașele disponibile în platformă.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
+            <p>
+                Adaugă, modifică și gestionează orașele
+                disponibile în TravelGuide.
+            </p>
+            <span class="admin-link">Gestionează orașele ↗</span>
         </a>
 
         <a href="/categorii" class="admin-card">
             <span class="admin-icon">◇</span>
             <span class="admin-index">02 / ORGANIZARE</span>
             <h2>Categorii</h2>
-            <p>Organizează atracțiile în categorii.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
-        </a>
-
-        <a href="/utilizatori" class="admin-card">
-            <span class="admin-icon">♙</span>
-            <span class="admin-index">03 / CONTURI</span>
-            <h2>Utilizatori</h2>
-            <p>Consultă și gestionează utilizatorii și rolurile lor.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
-        </a>
-
-        <a href="/transporturi" class="admin-card">
-            <span class="admin-icon">↗</span>
-            <span class="admin-index">04 / MOBILITATE</span>
-            <h2>Transport</h2>
-            <p>Gestionează mijloacele de transport.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
+            <p>
+                Gestionează categoriile în care sunt
+                organizate atracțiile turistice.
+            </p>
+            <span class="admin-link">Gestionează categoriile ↗</span>
         </a>
 
         <a href="/atractii" class="admin-card featured-card">
             <span class="admin-icon">✧</span>
-            <span class="admin-index">05 / DESCOPERĂ</span>
+            <span class="admin-index">03 / DESCOPERĂ</span>
             <h2>Atracții turistice</h2>
-            <p>Adaugă și actualizează locurile de vizitat.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
-        </a>
-
-        <a href="/recenzii" class="admin-card">
-            <span class="admin-icon">☆</span>
-            <span class="admin-index">06 / OPINII</span>
-            <h2>Recenzii</h2>
-            <p>Gestionează evaluările și comentariile.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
-        </a>
-
-        <a href="/trasee" class="admin-card">
-            <span class="admin-icon">⌁</span>
-            <span class="admin-index">07 / RUTE</span>
-            <h2>Trasee</h2>
-            <p>Administrează rutele turistice.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
+            <p>
+                Adaugă, editează și gestionează obiectivele
+                turistice și informațiile acestora.
+            </p>
+            <span class="admin-link">Gestionează atracțiile ↗</span>
         </a>
 
         <a href="/asocieri" class="admin-card">
             <span class="admin-icon">∞</span>
-            <span class="admin-index">08 / RELAȚII</span>
+            <span class="admin-index">04 / RELAȚII</span>
             <h2>Asocieri</h2>
-            <p>Asociază atracțiile cu diferite categorii.</p>
-            <span class="admin-link">Deschide secțiunea ↗</span>
+            <p>
+                Asociază atracțiile turistice cu
+                diferite categorii.
+            </p>
+            <span class="admin-link">Gestionează asocierile ↗</span>
+        </a>
+
+        <a href="/trasee" class="admin-card">
+            <span class="admin-icon">⌁</span>
+            <span class="admin-index">05 / RUTE</span>
+            <h2>Trasee turistice</h2>
+            <p>
+                Gestionează traseele turistice
+                disponibile în platformă.
+            </p>
+            <span class="admin-link">Gestionează traseele ↗</span>
         </a>
 
     </section>
 
+
+    <!-- TRANSPORT -->
+
+    <h2 class="admin-section-title">Transport și bilete</h2>
+
+    <section class="admin-grid">
+
+        <a href="/transporturi" class="admin-card">
+            <span class="admin-icon">↗</span>
+            <span class="admin-index">06 / MOBILITATE</span>
+            <h2>Mijloace de transport</h2>
+            <p>
+                Gestionează tipurile de mijloace de transport
+                existente în baza de date.
+            </p>
+            <span class="admin-link">Gestionează transportul ↗</span>
+        </a>
+
+        <a href="/admin/catalog-transport" class="admin-card featured-card">
+            <span class="admin-icon">🎫</span>
+            <span class="admin-index">07 / TARIFE</span>
+            <h2>Catalog bilete transport</h2>
+            <p>
+                Adaugă operatori, produse, tarife și tipuri
+                de bilete pentru orașele disponibile.
+            </p>
+            <span class="admin-link">Deschide catalogul ↗</span>
+        </a>
+
+        <a href="/bilete/verificare" class="admin-card">
+            <span class="admin-icon">▣</span>
+            <span class="admin-index">08 / VERIFICARE</span>
+            <h2>Validare bilete QR</h2>
+            <p>
+                Accesează pagina de verificare și validare
+                a codurilor QR pentru bilete.
+            </p>
+            <span class="admin-link">Deschide validarea ↗</span>
+        </a>
+
+    </section>
+
+
+    <!-- COMUNITATE ȘI UTILIZATORI -->
+
+    <h2 class="admin-section-title">Comunitate și utilizatori</h2>
+
+    <section class="admin-grid">
+
+        <a href="/utilizatori" class="admin-card">
+            <span class="admin-icon">♙</span>
+            <span class="admin-index">09 / CONTURI</span>
+            <h2>Utilizatori</h2>
+            <p>
+                Consultă și gestionează conturile utilizatorilor
+                și rolurile acestora.
+            </p>
+            <span class="admin-link">Gestionează utilizatorii ↗</span>
+        </a>
+
+        <a href="/recenzii" class="admin-card">
+            <span class="admin-icon">☆</span>
+            <span class="admin-index">10 / OPINII</span>
+            <h2>Recenzii</h2>
+            <p>
+                Consultă recenziile și gestionează
+                conținutul publicat de utilizatori.
+            </p>
+            <span class="admin-link">Gestionează recenziile ↗</span>
+        </a>
+
+    </section>
+
+
+    <!-- INFORMAȚII ADMIN -->
+
+    <section class="admin-notice">
+
+        <strong>Administrarea fotografiilor orașelor</strong>
+
+        <p>
+            Fotografiile orașelor se gestionează din pagina
+            individuală a fiecărui oraș. Intră la Orașe,
+            selectează destinația și folosește secțiunea galeriei.
+        </p>
+
+        <strong>Administrarea sugestiilor pentru atracții</strong>
+
+        <p>
+            Sugestiile asociate atracțiilor se gestionează
+            din pagina de detalii a fiecărei atracții.
+        </p>
+
+    </section>
+
+
+    <a href="/" class="admin-back">← Înapoi la pagina principală</a>
+
 </main>
+
 
 <footer>
     <a href="/" class="logo footer-logo">
         Travel<span>Guide.</span>
     </a>
+
     <p>Descoperă locuri. Creează amintiri.</p>
+
     <span>© 2026 TravelGuide</span>
 </footer>
 

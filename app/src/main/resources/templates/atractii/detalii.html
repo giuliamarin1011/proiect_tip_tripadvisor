@@ -13,6 +13,105 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet"
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        /* TRANSPORT PUBLIC */
+
+        .transit-results {
+            margin-top: 24px;
+            padding: 22px;
+            background: #f7f9fc;
+            border: 1px solid #e3e9f1;
+            border-radius: 16px;
+        }
+
+        .transit-results[hidden] {
+            display: none;
+        }
+
+        .transit-results h3 {
+            margin-bottom: 16px;
+            color: #172b4d;
+        }
+
+        .transit-route-card {
+            padding: 20px;
+            margin-top: 14px;
+            background: #fff;
+            border: 1px solid #e3e9f1;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+
+        .transit-route-card:hover {
+            border-color: #8eaa94;
+            transform: translateY(-2px);
+        }
+
+        .transit-route-card.selected {
+            border: 2px solid #315b3e;
+            background: #f5f8f5;
+            box-shadow: 0 5px 18px rgba(49, 91, 62, .10);
+        }
+
+        .transit-map-note {
+            margin: 12px 0;
+            color: #68778a;
+            font-size: 13px;
+        }
+
+        .transit-route-card h4 {
+            margin-bottom: 14px;
+            color: #176b58;
+        }
+
+        .transit-route-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .transit-route-card p {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .transit-route-card h5 {
+            margin-top: 18px;
+            margin-bottom: 10px;
+        }
+
+        .transit-route-card ol {
+            padding-left: 22px;
+        }
+
+        .transit-route-card li {
+            padding: 5px 0;
+            line-height: 1.5;
+        }
+
+        .transit-attribution {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #68778a;
+        }
+
+        .transit-attribution a {
+            color: #176b58;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .transit-route-info {
+                grid-template-columns: 1fr;
+            }
+
+            .transit-results {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -121,6 +220,32 @@
             </div>
 
 
+            <!-- FAVORITE -->
+            <div class="info-panel" th:if="${esteAutentificat}"
+                 style="margin-top: 20px;">
+
+                <h2>Salvează această atracție</h2>
+
+                <form th:if="${!esteFavorit}"
+                      th:action="@{/favorite/adauga/{id}(id=${atractie.idAtractie})}"
+                      method="post">
+
+                    <button type="submit" class="primary-button"
+                            style="border: none; cursor: pointer;">
+                        ♡ Adaugă la favorite
+                    </button>
+                </form>
+
+                <form th:if="${esteFavorit}"
+                      th:action="@{/favorite/elimina/{id}(id=${atractie.idAtractie})}"
+                      method="post">
+
+                    <button type="submit" class="route-button secondary">
+                        ♥ Elimină din favorite
+                    </button>
+                </form>
+            </div>
+
             <!-- HARTĂ ȘI TRASEU -->
 
             <div class="map-panel">
@@ -133,7 +258,8 @@
                 </div>
 
                 <div id="place-map"
-                     th:attr="data-lat=${atractie.latitudine},
+                     th:attr="data-id=${atractie.idAtractie},
+                              data-lat=${atractie.latitudine},
                               data-lng=${atractie.longitudine},
                               data-address=${atractie.adresa},
                               data-city=${atractie.oras != null ? atractie.oras.nume : ''}">
@@ -161,8 +287,7 @@
 
                     <a id="transit-route"
                        class="route-button"
-                       target="_blank"
-                       rel="noopener">
+                       href="#">
                         🚌 Transport public
                     </a>
 
@@ -175,8 +300,35 @@
 
                 </div>
 
-            </div>
 
+                <!-- REZULTATE TRANSPORT PUBLIC -->
+
+                <div id="transit-results"
+                     class="transit-results"
+                     hidden>
+
+                    <h3>Variante de transport public</h3>
+
+                    <p id="transit-status">
+                        Se caută rute disponibile...
+                    </p>
+
+                    <p class="transit-map-note">Selectează o variantă pentru a evidenția traseul și stațiile pe hartă.</p>
+
+                    <div id="transit-routes-list"></div>
+
+                    <p class="transit-attribution">
+                        Date de transport public furnizate de
+                        <a href="https://transitous.org/"
+                           target="_blank"
+                           rel="noopener">
+                            Transitous
+                        </a>.
+                    </p>
+
+                </div>
+
+            </div>
 
             <!-- SUGESTII ȘI AVERTIZĂRI -->
 
@@ -444,6 +596,60 @@
         </section>
 
 
+        <!-- GALERIA FOTO A ATRACȚIEI -->
+        <section class="reviews-panel">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">EXPERIENȚELE CĂLĂTORILOR</p>
+                    <h2>Galerie foto</h2>
+                    <p>Fotografii încărcate de comunitatea TravelGuide.</p>
+                </div>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(fotografiiAtractie)}"
+                 style="display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px;">
+
+                <div th:each="f : ${fotografiiAtractie}"
+                     style="background:white; border-radius:14px; overflow:hidden; border:1px solid #e8e8e3;">
+
+                    <a th:href="@{/fotografii-recenzie/{id}(id=${f.idFotografie})}"
+                       target="_blank">
+                        <img th:src="@{/fotografii-recenzie/{id}(id=${f.idFotografie})}"
+                             alt="Fotografie încărcată de un călător"
+                             loading="lazy"
+                             style="width:100%; height:180px; object-fit:cover; display:block;">
+                    </a>
+
+                    <div style="padding:12px;">
+                        <small>
+                            Publicată de
+                            <strong th:text="${f.recenzie.utilizator.nume}">
+                                Călător
+                            </strong>
+                        </small>
+
+                        <form th:if="${esteAutentificat and (esteAdministrator or f.recenzie.utilizator.email == emailAutentificat)}"
+                              th:action="@{/fotografii-recenzie/sterge/{id}(id=${f.idFotografie})}"
+                              method="post"
+                              style="margin-top:10px;">
+
+                            <button type="submit"
+                                    class="route-button secondary"
+                                    onclick="return confirm('Sigur dorești să ștergi fotografia?');">
+                                Șterge fotografia
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <p class="empty-message"
+               th:if="${#lists.isEmpty(fotografiiAtractie)}">
+                Nu au fost încărcate fotografii pentru această atracție.
+                Poți fi primul care contribuie!
+            </p>
+        </section>
+
         <!-- PANOU LATERAL -->
 
         <aside class="detail-aside">
@@ -493,19 +699,62 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-
-<!-- LOGICA HĂRȚII -->
+<!-- LOGICA HĂRȚII ȘI A TRASEELOR -->
 
 <script>
-
     (() => {
 
         const el = document.getElementById('place-map');
+        const hint = document.getElementById('map-hint');
 
-        if (!el) return;
+        if (!el || !hint) {
+            return;
+        }
 
-        const lat = Number(el.dataset.lat);
-        const lng = Number(el.dataset.lng);
+        const walkButton = document.getElementById('walk-route');
+        const driveButton = document.getElementById('drive-route');
+        const transitButton = document.getElementById('transit-route');
+        const openMapButton = document.getElementById('open-map');
+
+        const transitResults =
+            document.getElementById('transit-results');
+
+        const transitStatus =
+            document.getElementById('transit-status');
+
+        const transitRoutesList =
+            document.getElementById('transit-routes-list');
+
+        const attractionId = el.dataset.id;
+
+        // OBȚINERE POZIȚIE GPS
+
+        function getCurrentPosition() {
+
+            return new Promise((resolve, reject) => {
+
+                if (!navigator.geolocation) {
+                    reject({ code: -1 });
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    resolve,
+                    reject,
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 30000
+                    }
+                );
+
+            });
+        }
+
+        // COORDONATE ATRACȚIE
+
+        const lat = Number.parseFloat(el.dataset.lat);
+        const lng = Number.parseFloat(el.dataset.lng);
 
         const address = [
             el.dataset.address,
@@ -513,242 +762,588 @@
             'Romania'
         ].filter(Boolean).join(', ');
 
-        const query = encodeURIComponent(address || 'Romania');
+        const hasCoordinates =
+            Number.isFinite(lat) &&
+            Number.isFinite(lng) &&
+            lat >= -90 && lat <= 90 &&
+            lng >= -180 && lng <= 180 &&
+            !(lat === 0 && lng === 0);
 
-        const walkButton = document.getElementById('walk-route');
-        const driveButton = document.getElementById('drive-route');
-        const transitButton = document.getElementById('transit-route');
-        const openMapButton = document.getElementById('open-map');
+        const destination = hasCoordinates
+            ? `${lat},${lng}`
+            : address;
 
-        const hint = document.getElementById('map-hint');
+        const encodedDestination =
+            encodeURIComponent(destination);
 
-        const base =
-            'https://www.google.com/maps/dir/?api=1&destination=' + query;
+        // LINKURI GOOGLE MAPS PENTRU PIETONAL, AUTO ȘI HARTA GENERALĂ
 
-        walkButton.href = base + '&travelmode=walking';
-        driveButton.href = base + '&travelmode=driving';
-        transitButton.href = base + '&travelmode=transit';
+        const googleBase =
+            'https://www.google.com/maps/dir/?api=1&destination='
+            + encodedDestination;
 
-        openMapButton.href =
-            'https://www.google.com/maps/search/?api=1&query=' + query;
+        if (walkButton) {
+            walkButton.href =
+                googleBase + '&travelmode=walking';
+        }
 
+        if (driveButton) {
+            driveButton.href =
+                googleBase + '&travelmode=driving';
+        }
 
-        if (
-            !Number.isFinite(lat) ||
-            !Number.isFinite(lng) ||
-            lat === 0 ||
-            lng === 0 ||
-            lat < -90 ||
-            lat > 90 ||
-            lng < -180 ||
-            lng > 180
-        ) {
+        if (openMapButton) {
+            openMapButton.href =
+                'https://www.google.com/maps/search/?api=1&query='
+                + encodedDestination;
+        }
+
+        // TRANSPORT PUBLIC - TRAVELGUIDE
+
+        if (transitButton) {
+
+            transitButton.addEventListener('click', async event => {
+
+                event.preventDefault();
+
+                transitResults.hidden = false;
+                transitRoutesList.innerHTML = '';
+
+                transitStatus.textContent =
+                    'Se identifică locația ta...';
+
+                try {
+
+                    if (!attractionId) {
+                        throw new Error(
+                            'Nu am putut identifica ID-ul atracției.'
+                        );
+                    }
+
+                    const position = await getCurrentPosition();
+
+                    const userLat =
+                        position.coords.latitude;
+
+                    const userLng =
+                        position.coords.longitude;
+
+                    clearTransitRoutes();
+
+                    transitOriginMarker = L.marker([userLat, userLng])
+                        .bindPopup('Punctul tău de plecare');
+
+                    transitOriginMarker.addTo(map);
+
+                    transitStatus.textContent =
+                        'Se caută variantele de transport public...';
+
+                    const url =
+                        `/atractii/detalii/${encodeURIComponent(attractionId)}/transport-public`
+                        + `?lat=${encodeURIComponent(userLat)}`
+                        + `&lon=${encodeURIComponent(userLng)}`;
+
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.eroare ||
+                            'Serviciul de transport nu este disponibil.'
+                        );
+                    }
+
+                    if (!data.rute || data.rute.length === 0) {
+
+                        transitStatus.textContent =
+                            data.mesaj ||
+                            'Nu au fost găsite rute disponibile pentru această călătorie.';
+
+                        return;
+                    }
+
+                    transitStatus.textContent =
+                        `Am găsit ${data.rute.length} variante de călătorie.`;
+
+                    // AFIȘARE VARIANTE ȘI DESENARE PE HARTĂ
+
+                    clearTransitRoutes();
+
+                    let existaGeometrie = false;
+
+                    data.rute.forEach((ruta, index) => {
+
+                        const card = document.createElement('article');
+                        card.className = 'transit-route-card';
+
+                        const title = document.createElement('h4');
+                        title.textContent = `Varianta ${index + 1}`;
+                        card.appendChild(title);
+
+                        const info = document.createElement('div');
+                        info.className = 'transit-route-info';
+
+                        const details = [
+                            ['Durată', ruta.durata],
+                            ['Distanță', ruta.distanta],
+                            ['Plecare', ruta.plecare],
+                            ['Sosire', ruta.sosire]
+                        ];
+
+                        details.forEach(([label, value]) => {
+                            const paragraph = document.createElement('p');
+                            paragraph.textContent = `${label}: ${value || 'Nedisponibilă'}`;
+                            info.appendChild(paragraph);
+                        });
+
+                        card.appendChild(info);
+
+                        if (Array.isArray(ruta.mijloaceTransport) && ruta.mijloaceTransport.length) {
+                            const transport = document.createElement('p');
+                            transport.textContent = 'Mijloace de transport: ' + ruta.mijloaceTransport.join(', ');
+                            card.appendChild(transport);
+                        }
+
+                        if (Array.isArray(ruta.pasi) && ruta.pasi.length) {
+                            const stepsTitle = document.createElement('h5');
+                            stepsTitle.textContent = 'Pașii călătoriei';
+
+                            const stepsList = document.createElement('ol');
+                            ruta.pasi.forEach(pas => {
+                                const item = document.createElement('li');
+                                item.textContent = pas;
+                                stepsList.appendChild(item);
+                            });
+                            card.append(stepsTitle, stepsList);
+                        }
+
+                        const culoare = transitRouteColors[index % transitRouteColors.length];
+                        const layer = L.featureGroup();
+
+                        const puncte = (Array.isArray(ruta.geometrie) ? ruta.geometrie : [])
+                            .filter(p => p && Number.isFinite(Number(p.latitudine))
+                                && Number.isFinite(Number(p.longitudine))
+                                && Math.abs(Number(p.latitudine)) <= 90
+                                && Math.abs(Number(p.longitudine)) <= 180)
+                            .map(p => [Number(p.latitudine), Number(p.longitudine)]);
+
+                        if (puncte.length >= 2) {
+                            L.polyline(puncte, {
+                                color: culoare,
+                                weight: 6,
+                                opacity: 0.9
+                            }).addTo(layer);
+
+                            existaGeometrie = true;
+                        }
+
+                        (Array.isArray(ruta.statii) ? ruta.statii : []).forEach(statie => {
+                            const stationLat = Number(statie.latitudine);
+                            const stationLng = Number(statie.longitudine);
+
+                            if (!Number.isFinite(stationLat) || !Number.isFinite(stationLng)
+                                || Math.abs(stationLat) > 90 || Math.abs(stationLng) > 180) {
+                                return;
+                            }
+
+                            L.circleMarker([stationLat, stationLng], {
+                                radius: 6,
+                                color: culoare,
+                                fillColor: '#ffffff',
+                                fillOpacity: 1,
+                                weight: 3
+                            }).bindPopup(statie.nume || 'Stație intermediară').addTo(layer);
+                        });
+
+                        transitRouteLayers.push(layer);
+
+                        card.addEventListener('click', () => selectTransitRoute(index));
+                        transitRoutesList.appendChild(card);
+                    });
+
+                    if (existaGeometrie) {
+                        transitStatus.textContent = `Am găsit ${data.rute.length} variante. Selectează o variantă pentru a vedea traseul pe hartă.`;
+                        selectTransitRoute(0);
+                    } else {
+                        transitStatus.textContent = `Am găsit ${data.rute.length} variante, dar serviciul nu a furnizat geometria traseelor. Detaliile sunt disponibile mai jos.`;
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        'Eroare transport public:',
+                        error
+                    );
+
+                    if (error.code === 1) {
+
+                        transitStatus.textContent =
+                            'Accesul la locație a fost refuzat. Permite accesul din setările browserului.';
+
+                    } else if (error.code === 2) {
+
+                        transitStatus.textContent =
+                            'Locația nu a putut fi identificată. Verifică GPS-ul sau conexiunea.';
+
+                    } else if (error.code === 3) {
+
+                        transitStatus.textContent =
+                            'Identificarea locației a expirat. Încearcă din nou.';
+
+                    } else if (error.code === -1) {
+
+                        transitStatus.textContent =
+                            'Browserul nu permite identificarea locației.';
+
+                    } else {
+
+                        transitStatus.textContent =
+                            error.message ||
+                            'Nu am putut obține rutele de transport public.';
+
+                    }
+
+                }
+
+            });
+
+        }
+
+        // VERIFICARE COORDONATE ATRACȚIE
+
+        if (!hasCoordinates) {
 
             el.innerHTML = `
                 <div class="map-placeholder">
                     <strong>Coordonatele GPS nu sunt completate.</strong>
                     <span>
-                        Verifică adresa obiectivului sau completează datele de localizare.
+                        Verifică adresa obiectivului sau completează
+                        datele de localizare.
                     </span>
                 </div>
             `;
 
             hint.textContent =
-                'Nu am putut identifica poziția exactă a acestui obiectiv.';
+                'Nu am putut identifica poziția exactă a atracției.';
 
             return;
-
         }
 
+        // VERIFICARE LEAFLET
+
+        if (typeof L === 'undefined') {
+
+            hint.textContent =
+                'Harta nu a putut fi încărcată. Verifică conexiunea la internet.';
+
+            return;
+        }
+
+        // INIȚIALIZARE HARTĂ
 
         const map = L.map('place-map').setView([lat, lng], 15);
 
         L.tileLayer(
             'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
             {
-                attribution: '&copy; OpenStreetMap'
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
             }
         ).addTo(map);
 
+        // MARKER DESTINAȚIE
 
-        L.marker([lat, lng])
+        const destinationMarker = L.marker([lat, lng])
             .addTo(map)
-            .bindPopup('Destinație: obiectiv turistic')
-            .openPopup();
+            .bindPopup('Destinație: obiectiv turistic');
 
+        destinationMarker.openPopup();
 
-        let userMarker = null;
-        let routeLine = null;
+        // STRATURI PENTRU TRASEU ȘI UTILIZATOR
 
+        const routeLayer = L.featureGroup().addTo(map);
+
+        // STRATURI SEPARATE PENTRU VARIANTELE DE TRANSPORT PUBLIC
+        const transitRouteLayers = [];
+        const transitRouteColors = [
+            '#315b3e', '#2471a3', '#a65d28', '#8055a0', '#168b83'
+        ];
+        let transitOriginMarker = null;
+
+        function clearTransitRoutes() {
+            transitRouteLayers.forEach(layer => {
+                if (map.hasLayer(layer)) {
+                    map.removeLayer(layer);
+                }
+            });
+            transitRouteLayers.length = 0;
+
+            if (transitOriginMarker && map.hasLayer(transitOriginMarker)) {
+                map.removeLayer(transitOriginMarker);
+            }
+            transitOriginMarker = null;
+
+            if (transitRoutesList) {
+                transitRoutesList.querySelectorAll('.transit-route-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+            }
+        }
+
+        function selectTransitRoute(index) {
+            transitRouteLayers.forEach((layer, routeIndex) => {
+                if (map.hasLayer(layer)) {
+                    map.removeLayer(layer);
+                }
+                if (routeIndex === index) {
+                    layer.addTo(map);
+                }
+            });
+
+            if (transitOriginMarker) {
+                transitOriginMarker.addTo(map);
+            }
+
+            if (transitRoutesList) {
+                transitRoutesList.querySelectorAll('.transit-route-card').forEach((card, cardIndex) => {
+                    card.classList.toggle('selected', cardIndex === index);
+                });
+            }
+
+            const selectedLayer = transitRouteLayers[index];
+            if (selectedLayer && selectedLayer.getBounds().isValid()) {
+                map.fitBounds(selectedLayer.getBounds(), { padding: [40, 40] });
+            }
+        }
+
+        let activeRoute = null;
+        let activeRequest = 0;
 
         hint.textContent =
-            'Selectează Pietonal sau Mașină pentru a calcula traseul de la locația ta.';
+            'Alege Pietonal sau Mașină pentru a calcula traseul de la locația ta.';
 
+        // FORMATARE DISTANȚĂ
+
+        function formatDistance(meters) {
+
+            if (meters < 1000) {
+                return Math.round(meters) + ' m';
+            }
+
+            return (meters / 1000).toFixed(1) + ' km';
+        }
+
+        // FORMATARE DURATĂ
+
+        function formatDuration(seconds) {
+
+            const minutes = Math.ceil(seconds / 60);
+
+            if (minutes < 60) {
+                return minutes + ' minute';
+            }
+
+            const hours = Math.floor(minutes / 60);
+            const remainingMinutes = minutes % 60;
+
+            return remainingMinutes === 0
+                ? hours + ' h'
+                : hours + ' h ' + remainingMinutes + ' min';
+        }
+
+        // ȘTERGERE TRASEU ANTERIOR
+
+        function clearRoute() {
+
+            routeLayer.clearLayers();
+            activeRoute = null;
+        }
+
+        // CALCULARE TRASEU PIETONAL / AUTO
 
         async function calculateRoute(mode) {
 
-            if (!navigator.geolocation) {
+            const requestId = ++activeRequest;
 
-                hint.textContent =
-                    'Browserul nu permite identificarea locației curente.';
-
-                return;
-
-            }
-
+            clearRoute();
 
             hint.textContent =
                 'Se identifică locația ta... Acceptă accesul solicitat de browser.';
 
+            try {
 
-            navigator.geolocation.getCurrentPosition(
+                const position = await getCurrentPosition();
 
-                async function(position) {
-
-                    const userLat = position.coords.latitude;
-                    const userLng = position.coords.longitude;
-
-                    hint.textContent = 'Se calculează traseul...';
-
-
-                    if (userMarker) {
-                        map.removeLayer(userMarker);
-                    }
-
-                    userMarker = L.marker([userLat, userLng])
-                        .addTo(map)
-                        .bindPopup('Locația ta');
-
-
-                    const profile = mode === 'walking'
-                        ? 'routed-foot'
-                        : 'routed-car';
-
-
-                    const url =
-                        `https://routing.openstreetmap.de/${profile}/route/v1/driving/` +
-                        `${userLng},${userLat};${lng},${lat}` +
-                        '?overview=full&geometries=geojson';
-
-
-                    try {
-
-                        const response = await fetch(url);
-
-                        if (!response.ok) {
-                            throw new Error('Serviciul de rutare nu a răspuns.');
-                        }
-
-                        const data = await response.json();
-
-                        if (!data.routes || data.routes.length === 0) {
-                            throw new Error('Nu a fost găsit un traseu.');
-                        }
-
-
-                        const route = data.routes[0];
-
-
-                        if (routeLine) {
-                            map.removeLayer(routeLine);
-                        }
-
-
-                        const coordinates =
-                            route.geometry.coordinates.map(point => [
-                                point[1],
-                                point[0]
-                            ]);
-
-
-                        routeLine = L.polyline(coordinates, {
-                            color: '#2878d0',
-                            weight: 5,
-                            opacity: 0.85
-                        }).addTo(map);
-
-
-                        map.fitBounds(routeLine.getBounds(), {
-                            padding: [35, 35]
-                        });
-
-
-                        const distanceKm =
-                            (route.distance / 1000).toFixed(1);
-
-                        const durationMinutes =
-                            Math.ceil(route.duration / 60);
-
-
-                        const modeName = mode === 'walking'
-                            ? 'Pietonal'
-                            : 'Cu mașina';
-
-
-                        hint.textContent =
-                            `${modeName}: ${distanceKm} km · aproximativ ${durationMinutes} minute.`;
-
-
-                    } catch (error) {
-
-                        console.error('Eroare traseu:', error);
-
-                        hint.textContent =
-                            'Nu am putut calcula traseul momentan. Încearcă din nou sau folosește Google Maps.';
-
-                    }
-
-                },
-
-
-                function(error) {
-
-                    if (error.code === 1) {
-
-                        hint.textContent =
-                            'Ai refuzat accesul la locație. Permite accesul din setările browserului pentru a calcula traseul.';
-
-                    } else if (error.code === 2) {
-
-                        hint.textContent =
-                            'Locația nu a putut fi identificată. Verifică GPS-ul sau conexiunea.';
-
-                    } else {
-
-                        hint.textContent =
-                            'Identificarea locației a expirat. Încearcă din nou.';
-
-                    }
-
-                },
-
-
-                {
-                    enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 0
+                if (requestId !== activeRequest) {
+                    return;
                 }
 
-            );
+                const userLat = position.coords.latitude;
+                const userLng = position.coords.longitude;
+
+                hint.textContent =
+                    'Se calculează traseul...';
+
+                // MARKER UTILIZATOR
+
+                const userMarker = L.marker([userLat, userLng])
+                    .bindPopup('Locația ta');
+
+                routeLayer.addLayer(userMarker);
+
+                // PROFIL RUTARE
+
+                const profile = mode === 'walking'
+                    ? 'routed-foot'
+                    : 'routed-car';
+
+                const url =
+                    `https://routing.openstreetmap.de/${profile}/route/v1/driving/`
+                    + `${userLng},${userLat};${lng},${lat}`
+                    + '?overview=full&geometries=geojson';
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error(
+                        'Serviciul de rutare nu a răspuns.'
+                    );
+                }
+
+                const data = await response.json();
+
+                if (
+                    data.code !== 'Ok' ||
+                    !data.routes ||
+                    data.routes.length === 0 ||
+                    !data.routes[0].geometry
+                ) {
+                    throw new Error(
+                        'Nu a fost găsit un traseu.'
+                    );
+                }
+
+                if (requestId !== activeRequest) {
+                    return;
+                }
+
+                const route = data.routes[0];
+
+                // DESENARE TRASEU
+
+                activeRoute = L.geoJSON(route.geometry, {
+
+                    style: {
+                        color: mode === 'walking'
+                            ? '#16a085'
+                            : '#2878d0',
+                        weight: 6,
+                        opacity: 0.85
+                    }
+
+                });
+
+                routeLayer.addLayer(activeRoute);
+
+                // ÎNCADRARE TRASEU ÎN HARTĂ
+
+                map.fitBounds(routeLayer.getBounds(), {
+                    padding: [40, 40]
+                });
+
+                // DISTANȚĂ ȘI DURATĂ
+
+                const distance =
+                    formatDistance(route.distance);
+
+                const duration =
+                    formatDuration(route.duration);
+
+                const modeName = mode === 'walking'
+                    ? 'Pietonal'
+                    : 'Cu mașina';
+
+                hint.textContent =
+                    `${modeName}: ${distance} · aproximativ ${duration}.`;
+
+            } catch (error) {
+
+                if (requestId !== activeRequest) {
+                    return;
+                }
+
+                console.error('Eroare traseu:', error);
+
+                clearRoute();
+
+                if (error.code === 1) {
+
+                    hint.textContent =
+                        'Accesul la locație a fost refuzat. Permite accesul din setările browserului.';
+
+                } else if (error.code === 2) {
+
+                    hint.textContent =
+                        'Locația nu a putut fi identificată. Verifică GPS-ul sau conexiunea.';
+
+                } else if (error.code === 3) {
+
+                    hint.textContent =
+                        'Identificarea locației a expirat. Încearcă din nou.';
+
+                } else if (error.code === -1) {
+
+                    hint.textContent =
+                        'Browserul nu permite identificarea locației.';
+
+                } else {
+
+                    hint.textContent =
+                        'Nu am putut calcula traseul. Încearcă din nou sau folosește Google Maps.';
+
+                }
+
+            }
 
         }
 
+        // BUTON PIETONAL
 
-        walkButton.addEventListener('click', function(event) {
-            event.preventDefault();
-            calculateRoute('walking');
-        });
+        if (walkButton) {
 
+            walkButton.addEventListener('click', event => {
 
-        driveButton.addEventListener('click', function(event) {
-            event.preventDefault();
-            calculateRoute('driving');
-        });
+                event.preventDefault();
 
+                calculateRoute('walking');
+
+            });
+
+        }
+
+        // BUTON MAȘINĂ
+
+        if (driveButton) {
+
+            driveButton.addEventListener('click', event => {
+
+                event.preventDefault();
+
+                calculateRoute('driving');
+
+            });
+
+        }
 
     })();
-
 </script>
+
 
 </body>
 </html>

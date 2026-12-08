@@ -1,0 +1,1021 @@
+
+<!DOCTYPE html>
+<html lang="ro"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${oras.nume + ' | TravelGuide'}">Oraș | TravelGuide</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        .destination-page {
+            background: #f8f8f5;
+            min-height: 100vh;
+            color: #263b35;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .destination-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 45px 24px 70px;
+        }
+
+        .destination-back {
+            display: inline-block;
+            margin-bottom: 28px;
+            color: #24785d;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .destination-hero {
+            position: relative;
+            overflow: hidden;
+            min-height: 340px;
+            padding: 65px;
+            border-radius: 22px;
+            background: linear-gradient(120deg, #263b35, #416d5b);
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+
+        .destination-hero-content {
+            max-width: 720px;
+        }
+
+        .destination-eyebrow {
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: #c5dfd1;
+            margin-bottom: 18px;
+        }
+
+        .destination-hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(42px, 7vw, 68px);
+            line-height: 1.1;
+            margin: 0 0 15px;
+        }
+
+        .destination-location {
+            color: #d7e5dd;
+            font-size: 16px;
+            margin-bottom: 22px;
+        }
+
+        .destination-description {
+            color: #edf4ef;
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 650px;
+        }
+
+        .destination-photo-placeholder {
+            margin-top: 30px;
+            min-height: 230px;
+            border: 2px dashed #cbd8d0;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 25px;
+            color: #718078;
+            background: #f0f2ed;
+        }
+
+        .destination-photo-placeholder .photo-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .destination-photo-placeholder h3 {
+            margin: 0 0 8px;
+            color: #344b40;
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+        }
+
+        .destination-photo-placeholder p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .destination-section {
+            margin-top: 55px;
+        }
+
+        .destination-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .destination-section-heading span {
+            color: #24785d;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .destination-section-heading h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            margin: 8px 0 0;
+            color: #263b35;
+        }
+
+        .destination-count {
+            color: #718078;
+            font-size: 14px;
+        }
+
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .destination-attraction-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid #e8ebe5;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .destination-attraction-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(38, 59, 53, 0.08);
+        }
+
+        .attraction-card-label {
+            color: #24785d;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .destination-attraction-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            margin: 12px 0;
+            color: #263b35;
+        }
+
+        .destination-attraction-card p {
+            color: #718078;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .attraction-address {
+            margin-top: 15px;
+            color: #52665c !important;
+        }
+
+        .attraction-details-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #24785d;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .destination-empty {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 25px;
+            text-align: center;
+            border: 1px solid #e8ebe5;
+        }
+
+        .destination-empty h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-top: 0;
+        }
+
+        .destination-empty p {
+            color: #718078;
+            line-height: 1.7;
+        }
+
+        .weather-section {
+            margin-top: 55px;
+            padding: 35px;
+            background: #edf2ed;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .weather-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            margin: 0 0 9px;
+        }
+
+        .weather-section p {
+            color: #64746b;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .weather-button {
+            display: inline-block;
+            padding: 14px 23px;
+            background: #24785d;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .weather-button:hover {
+            background: #195c46;
+        }
+
+        .destination-footer {
+            margin-top: 65px;
+            padding: 25px;
+            border-top: 1px solid #e3e7e0;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: #718078;
+            font-size: 13px;
+        }
+
+        .destination-footer strong {
+            color: #263b35;
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+        }
+
+        @media (max-width: 650px) {
+            .destination-container {
+                padding: 25px 16px 45px;
+            }
+
+            .destination-hero {
+                padding: 35px 25px;
+                min-height: 300px;
+            }
+
+            .destination-section-heading {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .weather-section {
+                align-items: start;
+                flex-direction: column;
+                padding: 25px;
+            }
+
+            .destination-footer {
+                flex-direction: column;
+            }
+        }
+        .city-gallery-admin {
+    background: white;
+    padding: 23px;
+    border: 1px solid #e8ebe5;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.city-gallery-admin form {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.city-gallery-admin label {
+    font-weight: 700;
+    color: #24785d;
+}
+
+.city-gallery-admin input {
+    max-width: 100%;
+    font-family: inherit;
+}
+
+.city-gallery-admin button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    background: #24785d;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.city-gallery-admin p {
+    color: #718078;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.city-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.city-gallery-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    background: white;
+    border: 1px solid #e8ebe5;
+}
+
+.city-gallery-item > a {
+    display: block;
+    height: 230px;
+}
+
+.city-gallery-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s ease;
+}
+
+.city-gallery-item:hover img {
+    transform: scale(1.04);
+}
+
+.gallery-delete-button {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    background: #fff0ed;
+    color: #a33b2c;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.gallery-message {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.gallery-success {
+    background: #eaf5ee;
+    color: #195c46;
+}
+
+.gallery-error {
+    background: #fff0ed;
+    color: #9c3026;
+}
+    </style>
+</head>
+
+<body class="destination-page">
+
+<header class="reviews-navbar">
+
+    <a th:href="@{/}" class="logo">Travel<span>Guide</span></a>
+
+    <nav>
+        <a th:href="@{/}">Pagina principală</a>
+        <a th:href="@{/orase}">Orașe</a>
+        <a th:href="@{/atractii}">Atracții</a>
+        <a th:href="@{/recenzii}">Recenzii</a>
+    </nav>
+
+</header>
+
+<main class="destination-container">
+
+    <a th:href="@{/orase}" class="destination-back">
+        ← Înapoi la toate orașele
+    </a>
+
+    <!-- PREZENTAREA ORAȘULUI -->
+
+    <section class="destination-hero">
+
+        <div class="destination-hero-content">
+
+            <p class="destination-eyebrow">
+                DESCOPERĂ DESTINAȚIA
+            </p>
+
+            <h1 th:text="${oras.nume}">
+                Numele orașului
+            </h1>
+
+            <p class="destination-location"
+               th:text="${oras.judet != null ? oras.judet + ', ' + oras.tara : oras.tara}">
+                Județ, țară
+            </p>
+
+            <p class="destination-description"
+               th:text="${oras.descriere != null && !oras.descriere.isBlank() ? oras.descriere : 'Descoperă locurile speciale și atracțiile turistice ale acestui oraș.'}">
+                Descrierea orașului.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- GALERIE FOTO A ORAȘULUI -->
+
+    <section class="destination-section city-gallery-section">
+
+        <div class="destination-section-heading">
+
+            <div>
+                <span>GALERIE FOTO</span>
+                <h2>Descoperă frumusețea orașului</h2>
+            </div>
+
+            <p class="destination-count"
+               th:text="${#lists.size(fotografii)} + ' fotografii'">
+                0 fotografii
+            </p>
+
+        </div>
+
+        <div th:if="${isAdmin}"
+             class="city-gallery-admin">
+
+            <form th:action="@{/fotografii-oras/adauga/{id}(id=${oras.idOras})}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <label for="fotografiiOras">
+                    📷 Selectează fotografii noi
+                </label>
+
+                <input type="file"
+                       id="fotografiiOras"
+                       name="fotografii"
+                       accept="image/jpeg,image/png,image/gif,image/webp"
+                       multiple
+                       required>
+
+                <button type="submit">
+                    Încarcă fotografiile
+                </button>
+
+            </form>
+
+            <p>
+                Poți selecta mai multe fotografii. Fiecare imagine poate avea
+                maximum 10 MB.
+            </p>
+
+        </div>
+
+        <div th:if="${mesajSucces}"
+             class="gallery-message gallery-success"
+             th:text="${mesajSucces}">
+        </div>
+
+        <div th:if="${mesajEroare}"
+             class="gallery-message gallery-error"
+             th:text="${mesajEroare}">
+        </div>
+
+        <div class="city-gallery-grid"
+             th:if="${!#lists.isEmpty(fotografii)}">
+
+            <article class="city-gallery-item"
+                     th:each="fotografie : ${fotografii}">
+
+                <a th:href="@{/fotografii-oras/{id}(id=${fotografie.idFotografie})}"
+                   target="_blank">
+
+                    <img th:src="@{/fotografii-oras/{id}(id=${fotografie.idFotografie})}"
+                         th:alt="'Fotografie ' + ${oras.nume}"
+                         loading="lazy">
+
+                </a>
+
+                <form th:if="${isAdmin}"
+                      th:action="@{/fotografii-oras/sterge/{id}(id=${fotografie.idFotografie})}"
+                      method="post"
+                      onsubmit="return confirm('Sigur dorești să ștergi această fotografie?');">
+
+                    <button type="submit"
+                            class="gallery-delete-button">
+                        Șterge fotografia
+                    </button>
+
+                </form>
+
+            </article>
+
+        </div>
+
+        <div class="destination-empty"
+             th:if="${#lists.isEmpty(fotografii)}">
+
+            <h3>Galeria acestui oraș este momentan goală.</h3>
+
+            <p>
+                Fotografiile orașului vor apărea aici după ce administratorul
+                le încarcă.
+            </p>
+
+        </div>
+
+    </section>
+    <!-- ATRACȚII TURISTICE -->
+
+    <section class="destination-section">
+
+        <div class="destination-section-heading">
+
+            <div>
+                <span>EXPLOREAZĂ</span>
+                <h2>Atracții turistice</h2>
+            </div>
+
+            <p class="destination-count">
+                <strong th:text="${#lists.size(atractii)}">0</strong>
+                atracții disponibile
+            </p>
+
+        </div>
+
+        <div class="attractions-grid"
+             th:if="${!#lists.isEmpty(atractii)}">
+
+            <article class="destination-attraction-card"
+                     th:each="atractie : ${atractii}">
+
+                <span class="attraction-card-label">
+                    ATRACȚIE TURISTICĂ
+                </span>
+
+                <h3 th:text="${atractie.nume}">
+                    Numele atracției
+                </h3>
+
+                <p th:text="${atractie.descriere != null && !atractie.descriere.isBlank() ? atractie.descriere : 'Descoperă această atracție turistică.'}">
+                    Descrierea atracției.
+                </p>
+
+                <p class="attraction-address"
+                   th:if="${atractie.adresa != null}">
+                    <strong>Adresă:</strong>
+                    <span th:text="${atractie.adresa}"></span>
+                </p>
+
+                <p th:if="${atractie.pretIntrare != null}">
+                    <strong>Preț intrare:</strong>
+                    <span th:text="${atractie.pretIntrare}"></span> RON
+                </p>
+
+                <a class="attraction-details-link"
+                   th:href="@{/atractii/detalii/{id}(id=${atractie.idAtractie})}">
+
+                    Vezi detalii →
+
+                </a>
+
+            </article>
+
+        </div>
+
+        <div class="destination-empty"
+             th:if="${#lists.isEmpty(atractii)}">
+
+            <h3>Nu există încă atracții înregistrate.</h3>
+
+            <p>
+                Momentan nu avem atracții turistice asociate acestui oraș.
+                Revino mai târziu pentru a descoperi locuri noi.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- VREMEA -->
+
+
+    <section class="weather-section">
+        <div class="weather-header">
+            <div>
+                <span class="section-eyebrow">CONDIȚII METEO</span>
+                <h2>Vremea în <span th:text="${oras.nume}">oraș</span></h2>
+                <p>Consultă vremea actuală și prognoza pentru următoarele 3 zile.</p>
+            </div>
+
+            <button type="button"
+                    id="weatherButton"
+                    class="weather-button"
+                    th:attr="data-oras-id=${oras.idOras}">
+                <span>☀</span> Consultă vremea
+            </button>
+        </div>
+
+        <div id="weatherLoading" class="weather-message" hidden>
+            Se încarcă informațiile meteo...
+        </div>
+
+        <div id="weatherError" class="weather-error" hidden></div>
+
+        <div id="weatherResult" hidden>
+
+            <div class="weather-current">
+                <div class="weather-main">
+                    <span id="weatherIcon" class="weather-icon">☀️</span>
+                    <div>
+                        <div class="weather-temperature">
+                            <span id="weatherTemperature">--</span>°C
+                        </div>
+                        <div id="weatherCondition" class="weather-condition"></div>
+                    </div>
+                </div>
+
+                <div class="weather-details">
+                    <div class="weather-detail">
+                        <span>🌡️</span>
+                        <div>
+                            <small>Resimțită</small>
+                            <strong><span id="weatherFeelsLike">--</span>°C</strong>
+                        </div>
+                    </div>
+
+                    <div class="weather-detail">
+                        <span>💧</span>
+                        <div>
+                            <small>Umiditate</small>
+                            <strong><span id="weatherHumidity">--</span>%</strong>
+                        </div>
+                    </div>
+
+                    <div class="weather-detail">
+                        <span>💨</span>
+                        <div>
+                            <small>Vânt</small>
+                            <strong><span id="weatherWind">--</span> km/h</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="forecast-container">
+                <h3>Prognoza următoarelor zile</h3>
+
+                <div id="forecastList" class="forecast-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .weather-section {
+            margin: 35px 0;
+            padding: 32px;
+            background: #fff;
+            border-radius: 18px;
+            border: 1px solid #e8ebe6;
+        }
+
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .section-eyebrow {
+            color: #24785d;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .weather-header h2 {
+            margin: 10px 0;
+            color: #263b35;
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+        }
+
+        .weather-header p {
+            color: #777;
+            margin: 0;
+        }
+
+        .weather-button {
+            background: #24785d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .weather-button:hover {
+            background: #195c46;
+        }
+
+        .weather-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .weather-message {
+            margin-top: 25px;
+            color: #24785d;
+        }
+
+        .weather-error {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 8px;
+            background: #fff0ed;
+            color: #a33b2c;
+        }
+
+        .weather-current {
+            margin-top: 28px;
+            padding: 28px;
+            background: #f5f8f5;
+            border-radius: 14px;
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .weather-icon {
+            font-size: 64px;
+        }
+
+        .weather-temperature {
+            color: #263b35;
+            font-size: 42px;
+            font-weight: 700;
+        }
+
+        .weather-condition {
+            color: #68766f;
+            margin-top: 5px;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 28px;
+        }
+
+        .weather-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weather-detail > span {
+            font-size: 25px;
+        }
+
+        .weather-detail small {
+            display: block;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .weather-detail strong {
+            color: #263b35;
+        }
+
+        .forecast-container {
+            margin-top: 30px;
+        }
+
+        .forecast-container h3 {
+            color: #263b35;
+            margin-bottom: 18px;
+        }
+
+        .forecast-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .forecast-day {
+            padding: 20px 12px;
+            background: #f8f8f5;
+            border: 1px solid #e8ebe6;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .forecast-date {
+            color: #263b35;
+            font-weight: 600;
+        }
+
+        .forecast-icon {
+            display: block;
+            font-size: 34px;
+            margin: 12px 0;
+        }
+
+        .forecast-condition {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .forecast-temperatures {
+            color: #263b35;
+            font-weight: 600;
+        }
+
+        @media (max-width: 650px) {
+            .weather-section {
+                padding: 20px;
+            }
+
+            .weather-details,
+            .forecast-list {
+                grid-template-columns: 1fr;
+            }
+
+            .weather-header h2 {
+                font-size: 23px;
+            }
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const button = document.getElementById("weatherButton");
+            const loading = document.getElementById("weatherLoading");
+            const error = document.getElementById("weatherError");
+            const result = document.getElementById("weatherResult");
+
+            button.addEventListener("click", async function () {
+
+                const orasId = button.dataset.orasId;
+
+                loading.hidden = false;
+                error.hidden = true;
+                result.hidden = true;
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(
+                        `/api/meteo/orase/${orasId}`
+                    );
+
+                    if (!response.ok) {
+                        let mesaj = "Nu s-au putut încărca datele meteo.";
+
+                        try {
+                            const errorData = await response.json();
+                            if (errorData.detail) {
+                                mesaj = errorData.detail;
+                            } else if (errorData.message) {
+                                mesaj = errorData.message;
+                            }
+                        } catch (e) {
+                            // Păstrăm mesajul implicit.
+                        }
+
+                        throw new Error(mesaj);
+                    }
+
+                    const data = await response.json();
+
+                    document.getElementById("weatherIcon").textContent =
+                        data.pictograma;
+
+                    document.getElementById("weatherTemperature").textContent =
+                        Math.round(data.temperatura);
+
+                    document.getElementById("weatherCondition").textContent =
+                        data.conditii;
+
+                    document.getElementById("weatherFeelsLike").textContent =
+                        Math.round(data.temperaturaResimtita);
+
+                    document.getElementById("weatherHumidity").textContent =
+                        data.umiditate;
+
+                    document.getElementById("weatherWind").textContent =
+                        data.vitezaVant.toFixed(1);
+
+                    const forecastList =
+                        document.getElementById("forecastList");
+
+                    forecastList.replaceChildren();
+
+                    const formatter = new Intl.DateTimeFormat("ro-RO", {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long"
+                    });
+
+                    data.prognoza.forEach(function (zi) {
+
+                        const card = document.createElement("div");
+                        card.className = "forecast-day";
+
+                        const date = document.createElement("div");
+                        date.className = "forecast-date";
+                        date.textContent = formatter.format(
+                            new Date(zi.data + "T12:00:00")
+                        );
+
+                        const icon = document.createElement("span");
+                        icon.className = "forecast-icon";
+                        icon.textContent = zi.pictograma;
+
+                        const condition = document.createElement("div");
+                        condition.className = "forecast-condition";
+                        condition.textContent = zi.conditii;
+
+                        const temperatures =
+                            document.createElement("div");
+                        temperatures.className = "forecast-temperatures";
+                        temperatures.textContent =
+                            Math.round(zi.temperaturaMaxima) + "° / " +
+                            Math.round(zi.temperaturaMinima) + "°";
+
+                        card.append(date, icon, condition, temperatures);
+                        forecastList.appendChild(card);
+                    });
+
+                    result.hidden = false;
+
+                } catch (e) {
+                    error.textContent = e.message;
+                    error.hidden = false;
+
+                } finally {
+                    loading.hidden = true;
+                    button.disabled = false;
+                }
+            });
+        });
+    </script>
+
+
+    <a th:href="@{/orase}" class="destination-back"
+       style="margin-top: 35px;">
+
+        ← Înapoi la toate orașele
+
+    </a>
+
+</main>
+
+<footer class="destination-footer">
+
+    <strong>TravelGuide</strong>
+
+    <span>© 2026 TravelGuide. Descoperă locuri speciale.</span>
+
+</footer>
+
+</body>
+</html>

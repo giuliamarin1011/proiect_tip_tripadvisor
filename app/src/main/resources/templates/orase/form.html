@@ -1,91 +1,490 @@
-
 <!DOCTYPE html>
-<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<html lang="ro"
+      xmlns:th="http://www.thymeleaf.org">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Formular oraș - TravelGuide</title>
+
+  <title th:text="${oras.idOras == null ? 'Adaugă un oraș' : 'Editează orașul'} + ' | TravelGuide'">
+    Formular oraș
+  </title>
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
 
   <style>
-    .error {
-        color: #c0392b;
-        font-size: 13px;
+    body {
+        margin: 0;
+        background: #f8f8f5;
+        color: #263b35;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .form-container {
+        max-width: 850px;
+        margin: 45px auto;
+        padding: 0 22px 60px;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 25px;
+        color: #24785d;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .form-card {
+        background: white;
+        border: 1px solid #e8ebe5;
+        border-radius: 20px;
+        padding: 38px;
+        box-shadow: 0 10px 35px rgba(38, 59, 53, .05);
+    }
+
+    .form-card h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 34px;
+        margin: 0 0 10px;
+    }
+
+    .form-intro {
+        color: #718078;
+        line-height: 1.7;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
         display: block;
-        margin-top: 5px;
+        margin-bottom: 8px;
+        font-weight: 700;
+        font-size: 14px;
     }
 
-    input, textarea {
-        margin-top: 5px;
+    .form-group input,
+    .form-group textarea {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #dce3dc;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        background: #fff;
     }
 
-    .field {
-        margin-bottom: 18px;
+    .form-group input:focus,
+    .form-group textarea:focus {
+        border-color: #24785d;
+        box-shadow: 0 0 0 3px rgba(36, 120, 93, .10);
+    }
+
+    .form-group textarea {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    .field-error {
+        display: block;
+        margin-top: 6px;
+        color: #b43e32;
+        font-size: 13px;
+    }
+
+    .photo-section {
+        margin-top: 35px;
+        padding-top: 28px;
+        border-top: 1px solid #e8ebe5;
+    }
+
+    .photo-section h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 25px;
+        margin: 0 0 8px;
+    }
+
+    .photo-section p {
+        color: #718078;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+    .upload-area {
+        display: block;
+        margin-top: 20px;
+        padding: 30px;
+        border: 2px dashed #b9c9bd;
+        border-radius: 13px;
+        text-align: center;
+        background: #f8faf7;
+        cursor: pointer;
+    }
+
+    .upload-area span {
+        display: block;
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    .upload-area strong {
+        color: #24785d;
+    }
+
+    .upload-area input {
+        display: none;
+    }
+
+    .preview-grid,
+    .existing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        gap: 15px;
+        margin-top: 22px;
+    }
+
+    .preview-item,
+    .existing-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #edf2ed;
+        aspect-ratio: 1 / 1;
+    }
+
+    .preview-item img,
+    .existing-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .remove-preview {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 30px;
+        height: 30px;
+        border: none;
+        border-radius: 50%;
+        background: #263b35;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .photo-size {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 7px;
+        background: rgba(38, 59, 53, .8);
+        color: white;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .alert {
+        padding: 14px 17px;
+        margin-bottom: 20px;
+        border-radius: 9px;
+        font-size: 14px;
+    }
+
+    .alert-error {
+        color: #9c3026;
+        background: #fff0ed;
+    }
+
+    .alert-success {
+        color: #195c46;
+        background: #eaf5ee;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+        flex-wrap: wrap;
+    }
+
+    .submit-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 14px 23px;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+    }
+
+    .submit-button {
+        background: #24785d;
+        color: white;
+    }
+
+    .submit-button:hover {
+        background: #195c46;
+    }
+
+    .cancel-button {
+        background: #edf1ec;
+        color: #263b35;
+    }
+
+    @media (max-width: 600px) {
+        .form-card {
+            padding: 23px;
+        }
+
+        .form-card h1 {
+            font-size: 28px;
+        }
     }
   </style>
 </head>
 
 <body>
 
-<h1 th:text="${oras.idOras == null ? 'Adaugă un oraș' : 'Editează orașul'}">
-  Formular oraș
-</h1>
+<header class="reviews-navbar">
+  <a th:href="@{/}" class="logo">Travel<span>Guide</span></a>
 
-<form th:action="@{/orase/salveaza}"
-      th:object="${oras}"
-      method="post">
+  <nav>
+    <a th:href="@{/}">Pagina principală</a>
+    <a th:href="@{/orase}">Orașe</a>
+    <a th:href="@{/atractii}">Atracții</a>
+    <a th:href="@{/recenzii}">Recenzii</a>
+  </nav>
+</header>
 
-  <input type="hidden" th:field="*{idOras}">
+<main class="form-container">
 
-  <div class="field">
-    <label for="nume">Nume:</label><br>
-    <input type="text" id="nume" th:field="*{nume}" required>
+  <a th:href="@{/orase}" class="back-link">
+    ← Înapoi la orașe
+  </a>
 
-    <span class="error"
-          th:if="${#fields.hasErrors('nume')}"
-          th:errors="*{nume}">
-        </span>
+  <div class="form-card">
+
+    <h1 th:text="${oras.idOras == null ? 'Adaugă un oraș nou' : 'Editează orașul'}">
+      Adaugă un oraș
+    </h1>
+
+    <p class="form-intro">
+      Completează informațiile despre destinație și adaugă fotografii
+      pentru a prezenta orașul vizitatorilor.
+    </p>
+
+    <div th:if="${mesajEroare}"
+         class="alert alert-error"
+         th:text="${mesajEroare}">
+    </div>
+
+    <form th:action="@{/orase/salveaza}"
+          th:object="${oras}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <input type="hidden"
+             th:field="*{idOras}">
+
+      <div class="form-group">
+        <label for="nume">Numele orașului *</label>
+
+        <input type="text"
+               id="nume"
+               th:field="*{nume}"
+               maxlength="100"
+               placeholder="Ex: Brașov"
+               required>
+
+        <span class="field-error"
+              th:if="${#fields.hasErrors('nume')}"
+              th:errors="*{nume}">
+                </span>
+      </div>
+
+      <div class="form-group">
+        <label for="judet">Județ</label>
+
+        <input type="text"
+               id="judet"
+               th:field="*{judet}"
+               maxlength="100"
+               placeholder="Ex: Brașov">
+
+        <span class="field-error"
+              th:if="${#fields.hasErrors('judet')}"
+              th:errors="*{judet}">
+                </span>
+      </div>
+
+      <div class="form-group">
+        <label for="tara">Țara *</label>
+
+        <input type="text"
+               id="tara"
+               th:field="*{tara}"
+               maxlength="100"
+               placeholder="Ex: România"
+               required>
+
+        <span class="field-error"
+              th:if="${#fields.hasErrors('tara')}"
+              th:errors="*{tara}">
+                </span>
+      </div>
+
+      <div class="form-group">
+        <label for="descriere">Descriere</label>
+
+        <textarea id="descriere"
+                  th:field="*{descriere}"
+                  maxlength="1000"
+                  placeholder="Scrie câteva informații despre oraș..."></textarea>
+
+        <span class="field-error"
+              th:if="${#fields.hasErrors('descriere')}"
+              th:errors="*{descriere}">
+                </span>
+      </div>
+
+      <section class="photo-section">
+
+        <h2>Fotografii ale orașului</h2>
+
+        <p>
+          Poți selecta mai multe imagini simultan.
+          Formate acceptate: JPEG, PNG, GIF și WEBP.
+          Maximum 10 MB pentru fiecare imagine.
+        </p>
+
+        <label class="upload-area" for="fotografii">
+          <span>📷</span>
+          <strong>Selectează fotografii</strong>
+          <p>Apasă aici pentru a alege imaginile de pe dispozitiv.</p>
+
+          <input type="file"
+                 id="fotografii"
+                 name="fotografii"
+                 accept="image/jpeg,image/png,image/gif,image/webp"
+                 multiple>
+        </label>
+
+        <div id="previewGrid" class="preview-grid"></div>
+
+      </section>
+
+      <div class="form-actions">
+
+        <button type="submit" class="submit-button">
+          Salvează orașul
+        </button>
+
+        <a th:href="@{/orase}" class="cancel-button">
+          Anulează
+        </a>
+
+      </div>
+
+    </form>
+
+    <section th:if="${fotografii != null and !#lists.isEmpty(fotografii)}"
+             class="photo-section">
+
+      <h2>Fotografii deja încărcate</h2>
+
+      <p>
+        Fotografiile existente pot fi șterse din pagina de detalii
+        a orașului.
+      </p>
+
+      <div class="existing-grid">
+
+        <div class="existing-item"
+             th:each="fotografie : ${fotografii}">
+
+          <img th:src="@{/fotografii-oras/{id}(id=${fotografie.idFotografie})}"
+               alt="Fotografie oraș">
+
+        </div>
+
+      </div>
+
+    </section>
+
   </div>
 
-  <div class="field">
-    <label for="judet">Județ:</label><br>
-    <input type="text" id="judet" th:field="*{judet}">
+</main>
 
-    <span class="error"
-          th:if="${#fields.hasErrors('judet')}"
-          th:errors="*{judet}">
-        </span>
-  </div>
+<script>
+  const inputFotografii = document.getElementById("fotografii");
+  const previewGrid = document.getElementById("previewGrid");
 
-  <div class="field">
-    <label for="tara">Țară:</label><br>
-    <input type="text" id="tara" th:field="*{tara}" required>
+  let fisiereSelectate = [];
 
-    <span class="error"
-          th:if="${#fields.hasErrors('tara')}"
-          th:errors="*{tara}">
-        </span>
-  </div>
+  inputFotografii.addEventListener("change", function () {
 
-  <div class="field">
-    <label for="descriere">Descriere:</label><br>
-    <textarea id="descriere"
-              th:field="*{descriere}"
-              rows="4"
-              cols="40"></textarea>
+      const fisiereNoi = Array.from(this.files);
 
-    <span class="error"
-          th:if="${#fields.hasErrors('descriere')}"
-          th:errors="*{descriere}">
-        </span>
-  </div>
+      fisiereSelectate = fisiereSelectate.concat(fisiereNoi);
 
-  <button type="submit">Salvează</button>
+      actualizeazaPrevizualizarea();
+  });
 
-</form>
+  function actualizeazaPrevizualizarea() {
 
-<br>
+      previewGrid.replaceChildren();
 
-<a th:href="@{/orase}">Înapoi la lista orașelor</a>
+      const transfer = new DataTransfer();
+
+      fisiereSelectate.forEach((fisier, index) => {
+
+          transfer.items.add(fisier);
+
+          const container = document.createElement("div");
+          container.className = "preview-item";
+
+          const imagine = document.createElement("img");
+          imagine.src = URL.createObjectURL(fisier);
+          imagine.alt = "Previzualizare fotografie";
+
+          const buton = document.createElement("button");
+          buton.type = "button";
+          buton.className = "remove-preview";
+          buton.textContent = "×";
+          buton.title = "Elimină fotografia";
+
+          buton.addEventListener("click", function () {
+              fisiereSelectate.splice(index, 1);
+              actualizeazaPrevizualizarea();
+          });
+
+          const dimensiune = document.createElement("div");
+          dimensiune.className = "photo-size";
+          dimensiune.textContent =
+              (fisier.size / (1024 * 1024)).toFixed(2) + " MB";
+
+          container.append(imagine, buton, dimensiune);
+          previewGrid.appendChild(container);
+      });
+
+      inputFotografii.files = transfer.files;
+  }
+</script>
 
 </body>
 </html>

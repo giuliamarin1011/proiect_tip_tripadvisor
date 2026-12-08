@@ -26,6 +26,7 @@
     <a href="#atractii">Atracții</a>
     <a href="#recenzii">Recenzii</a>
     <a href="#despre">Despre noi</a>
+    <a href="/transport-public">Transport public</a>
 
     <a th:if="${isAdmin}" href="/administrare">
       Administrare
@@ -33,6 +34,15 @@
 
     <a th:if="${isUser}" href="/recenzii/nou">
       Adaugă recenzie
+    </a>
+
+    <a th:if="${isUser}" href="/bilete/mele">
+      Biletele mele
+    </a>
+
+    <!-- ITINERARIILE MELE -->
+    <a th:if="${isUser}" href="/itinerarii">
+      Itinerariile mele
     </a>
   </nav>
 
@@ -50,6 +60,18 @@
       Recenziile mele
     </a>
 
+    <a th:if="${isUser}" href="/bilete/mele" class="nav-button">
+      Biletele mele
+    </a>
+
+    <!-- ACCES RAPID LA ITINERARII -->
+    <a th:if="${isUser}" href="/itinerarii" class="nav-button">
+      Itinerariile mele
+    </a>
+    <a th:href="@{/favorite}" class="nav-button"
+       th:if="${isUser or isAdmin}">
+      Favorite
+    </a>
     <form th:if="${!isVisitor}"
           th:action="@{/logout}"
           method="post"
@@ -205,7 +227,8 @@
 
           <h3>
             <a th:href="@{/atractii/detalii/{id}(id=${atractie.idAtractie})}"
-               th:text="${atractie.nume}" style="color:inherit;text-decoration:none">
+               th:text="${atractie.nume}"
+               style="color:inherit;text-decoration:none">
               Numele atracției
             </a>
           </h3>
@@ -291,6 +314,7 @@
          th:if="${#lists.isEmpty(recenzii)}">
         Momentan nu există recenzii publicate.
       </p>
+
     </div>
 
   </section>

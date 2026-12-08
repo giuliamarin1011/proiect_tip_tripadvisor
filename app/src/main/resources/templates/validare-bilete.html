@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <title>Verificare bilete | TravelGuide</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .validation-container {
+            max-width: 720px;
+            margin: 60px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .validation-container h1 {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .validation-description {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .validation-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .validation-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .validation-form button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .validation-form button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .ticket-result {
+            display: none;
+            padding: 22px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ticket-result p {
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .ticket-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .ticket-status.ACTIV {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ticket-status.EXPIRAT {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ticket-status.EPUIZAT,
+        .ticket-status.VALIDAT {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .ticket-status.GENERAT {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .validation-message {
+            display: none;
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .validation-message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .validation-message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .validation-message.info {
+            display: block;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        @media (max-width: 550px) {
+            .validation-container {
+                margin: 25px 12px;
+                padding: 20px;
+            }
+
+            .validation-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="validation-container">
+
+    <h1>Verificare bilete</h1>
+
+    <p class="validation-description">
+        Scanează codul QR al biletului sau introdu codul unic.
+        Fiecare scanare validă activează biletul sau consumă o călătorie.
+    </p>
+
+    <form id="search-form" class="validation-form">
+
+        <input
+                type="text"
+                id="codUnic"
+                placeholder="Scanează sau introdu codul QR"
+                autocomplete="off"
+                required
+        >
+
+        <button type="submit" id="scan-button">
+            Verifică și validează
+        </button>
+
+    </form>
+
+    <div id="ticket-result" class="ticket-result">
+
+        <h2>Informații bilet</h2>
+
+        <p><strong>ID bilet:</strong>
+            <span id="ticket-id"></span>
+        </p>
+
+        <p><strong>Utilizator:</strong>
+            <span id="ticket-user"></span>
+        </p>
+
+        <p><strong>Tip:</strong>
+            <span id="ticket-type"></span>
+        </p>
+
+        <p><strong>Status:</strong>
+            <span id="ticket-status" class="ticket-status"></span>
+        </p>
+
+        <p><strong>Călătorii totale:</strong>
+            <span id="ticket-total"></span>
+        </p>
+
+        <p><strong>Călătorii rămase:</strong>
+            <span id="ticket-remaining"></span>
+        </p>
+
+        <p><strong>Cumpărat la:</strong>
+            <span id="ticket-purchase"></span>
+        </p>
+
+        <p><strong>Termen de activare:</strong>
+            <span id="ticket-deadline"></span>
+        </p>
+
+        <p><strong>Activat la:</strong>
+            <span id="ticket-start"></span>
+        </p>
+
+        <p><strong>Expiră la:</strong>
+            <span id="ticket-end"></span>
+        </p>
+
+    </div>
+
+    <div id="message" class="validation-message"></div>
+
+</div>
+
+<script>
+    const searchForm = document.getElementById("search-form");
+    const result = document.getElementById("ticket-result");
+    const message = document.getElementById("message");
+    const scanButton = document.getElementById("scan-button");
+    const codeInput = document.getElementById("codUnic");
+
+    const csrfToken =
+        document.querySelector('meta[name="_csrf"]').content;
+
+    const csrfHeader =
+        document.querySelector('meta[name="_csrf_header"]').content;
+
+    function afiseazaMesaj(text, tip) {
+        message.textContent = text;
+        message.className = "validation-message " + tip;
+    }
+
+    function actualizeazaStatus(status) {
+        const statusElement =
+            document.getElementById("ticket-status");
+
+        statusElement.textContent = status;
+        statusElement.className = "ticket-status " + status;
+    }
+
+    function afiseazaBilet(data) {
+
+        document.getElementById("ticket-id").textContent =
+            data.idBilet ?? "-";
+
+        document.getElementById("ticket-user").textContent =
+            data.utilizator ?? "-";
+
+        document.getElementById("ticket-type").textContent =
+            data.tipBilet ?? "-";
+
+        document.getElementById("ticket-total").textContent =
+            data.numarCalatoriiTotal ?? "-";
+
+        document.getElementById("ticket-remaining").textContent =
+            data.calatoriiRamase ?? "-";
+
+        document.getElementById("ticket-purchase").textContent =
+            data.dataCumpararii ?? "-";
+
+        document.getElementById("ticket-deadline").textContent =
+            data.termenActivare ?? "-";
+
+        document.getElementById("ticket-start").textContent =
+            data.dataActivarii ?? "-";
+
+        document.getElementById("ticket-end").textContent =
+            data.dataExpirarii ?? "-";
+
+        if (data.status) {
+            actualizeazaStatus(data.status);
+        }
+
+        result.style.display = "block";
+    }
+
+    searchForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const codUnic = codeInput.value.trim();
+
+        if (!codUnic) {
+            afiseazaMesaj(
+                "Scanează sau introdu codul biletului.",
+                "error"
+            );
+            return;
+        }
+
+        scanButton.disabled = true;
+        result.style.display = "none";
+        message.className = "validation-message";
+
+        try {
+
+            const response = await fetch(
+                "/bilete/verificare/valideaza",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded",
+                        [csrfHeader]: csrfToken
+                    },
+                    body: new URLSearchParams({
+                        codUnic: codUnic
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.idBilet) {
+                afiseazaBilet(data);
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.mesaj ||
+                    data.eroare ||
+                    "Biletul nu a putut fi validat."
+                );
+            }
+
+            afiseazaMesaj(data.mesaj, "success");
+
+        } catch (error) {
+
+            afiseazaMesaj(error.message, "error");
+
+        } finally {
+
+            scanButton.disabled = false;
+            codeInput.value = "";
+            codeInput.focus();
+
+        }
+    });
+
+    window.addEventListener("load", function() {
+        codeInput.focus();
+    });
+</script>
+
+</body>
+</html>

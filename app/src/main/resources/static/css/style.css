@@ -1821,3 +1821,279 @@ body>a{color:var(--terracotta)}
         flex-direction: column;
     }
 }
+/* =========================================
+   TRAVELGUIDE - SUGESTII SI AVERTIZARI
+========================================= */
+
+#sugestii {
+    scroll-margin-top: 35px;
+}
+
+#sugestii h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--green);
+    font-size: 30px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+#sugestii h3,
+#sugestii h4 {
+    font-family: 'Playfair Display', serif;
+    color: var(--green);
+    font-weight: 500;
+}
+
+#sugestii p {
+    color: #737b72;
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+#sugestii form {
+    margin-top: 22px;
+}
+
+#sugestii form label {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+#sugestii form input:not([type="hidden"]),
+#sugestii form select,
+#sugestii form textarea {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    margin: 0 0 17px;
+    border: 1px solid #deded4;
+    border-radius: 3px;
+    outline: none;
+    background: var(--white);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+#sugestii form textarea {
+    min-height: 125px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+#sugestii form input:focus,
+#sugestii form select:focus,
+#sugestii form textarea:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(82, 107, 89, .10);
+}
+
+#sugestii form button,
+#sugestii button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 12px 20px;
+    border: 1px solid var(--green);
+    border-radius: 3px;
+    background: var(--green);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+#sugestii form button:hover,
+#sugestii button[type="submit"]:hover {
+    background: var(--green-light);
+    transform: translateY(-1px);
+}
+
+/* Etichete sugestie si avertizare */
+
+#sugestii .badge-suggestion,
+#sugestii .badge-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 7px 11px;
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#sugestii .badge-suggestion {
+    background: #e8efe7;
+    color: #365b42;
+}
+
+#sugestii .badge-warning {
+    background: #f8e9e4;
+    color: #9b4937;
+}
+
+/* Cardurile mesajelor publicate */
+
+#sugestii article,
+#sugestii .suggestion-card,
+#sugestii .suggestie-card,
+#sugestii .warning-card {
+    min-width: 0;
+    padding: 22px 24px;
+    margin-top: 16px;
+    background: var(--white);
+    border: 1px solid #e7e3d9;
+    border-left: 3px solid var(--green-light);
+    transition: box-shadow .2s, transform .2s;
+}
+
+#sugestii .warning-card,
+#sugestii article:has(.badge-warning) {
+    border-left-color: var(--terracotta);
+}
+
+#sugestii article:hover,
+#sugestii .suggestion-card:hover,
+#sugestii .suggestie-card:hover,
+#sugestii .warning-card:hover {
+    box-shadow: 0 10px 25px rgba(38, 63, 53, .07);
+}
+
+#sugestii article h3,
+#sugestii article h4,
+#sugestii .suggestion-card h3,
+#sugestii .suggestie-card h3,
+#sugestii .warning-card h3 {
+    margin: 12px 0 8px;
+    font-size: 21px;
+}
+
+#sugestii article p,
+#sugestii .suggestion-card p,
+#sugestii .suggestie-card p,
+#sugestii .warning-card p {
+    overflow-wrap: anywhere;
+}
+
+#sugestii .suggestion-meta,
+#sugestii .suggestie-meta,
+#sugestii article small {
+    display: block;
+    margin-top: 14px;
+    color: #999b8f;
+    font-size: 10px;
+}
+
+/* Linkuri */
+
+#sugestii a {
+    color: var(--terracotta);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+#sugestii a:hover {
+    text-decoration: underline;
+}
+
+/* Mesaje de succes si eroare */
+
+#sugestii .alert-success,
+#sugestii .success-message {
+    padding: 13px 16px;
+    margin: 15px 0;
+    border-left: 3px solid var(--green-light);
+    background: #e8efe7;
+    color: #365b42;
+    font-size: 12px;
+}
+
+#sugestii .alert-error,
+#sugestii .error-message {
+    padding: 13px 16px;
+    margin: 15px 0;
+    border-left: 3px solid var(--terracotta);
+    background: #f8e9e4;
+    color: #9b4937;
+    font-size: 12px;
+}
+
+/* Buton stergere */
+
+#sugestii form button.delete-button,
+#sugestii form button[type="submit"].delete-button {
+    min-height: auto;
+    padding: 7px 0;
+    margin-top: 12px;
+    border: 0;
+    background: transparent;
+    color: #a65343;
+    font-size: 10px;
+}
+
+#sugestii form button.delete-button:hover {
+    background: transparent;
+    color: #873d30;
+    text-decoration: underline;
+    transform: none;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    #sugestii {
+        padding: 20px !important;
+    }
+
+    #sugestii h2 {
+        font-size: 25px;
+    }
+
+    #sugestii article,
+    #sugestii .suggestion-card,
+    #sugestii .suggestie-card,
+    #sugestii .warning-card {
+        padding: 18px;
+    }
+
+    #sugestii form button,
+    #sugestii button[type="submit"] {
+        width: 100%;
+    }
+
+}
+
+.ticket-qr {
+    margin: 30px auto;
+    padding: 25px;
+    max-width: 380px;
+    text-align: center;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.ticket-qr img {
+    display: block;
+    margin: 20px auto;
+    max-width: 100%;
+    height: auto;
+}
+
+.ticket-qr-note {
+    font-size: 13px;
+    color: #777;
+}

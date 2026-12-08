@@ -3,9 +3,7 @@ package TravelGuide.service;
 
 import TravelGuide.entity.Atractie;
 import TravelGuide.entity.Oras;
-
 import org.springframework.stereotype.Service;
-
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -16,6 +14,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class GeocodingService {
@@ -56,14 +56,80 @@ public class GeocodingService {
                 tara
         );
 
+        double[] coordinates = searchCoordinates(query);
+
+        if (coordinates == null) {
+            return false;
+        }
+
+        atractie.setLatitudine(coordinates[0]);
+        atractie.setLongitudine(coordinates[1]);
+
+        return true;
+    }
+
+    public boolean completeCoordinates(Oras oras) {
+
+        if (oras == null ||
+                oras.getNume() == null ||
+                oras.getNume().isBlank()) {
+            return false;
+        }
+
+        String judet = oras.getJudet() == null
+                ? ""
+                : oras.getJudet();
+
+        String tara = oras.getTara() == null ||
+                oras.getTara().isBlank()
+                ? "Romania"
+                : oras.getTara();
+
+        List<String> parts = new ArrayList<>();
+        parts.add(oras.getNume());
+
+        if (!judet.isBlank()) {
+            parts.add(judet);
+        }
+
+        parts.add(tara);
+
+        double[] coordinates =
+                searchCoordinates(String.join(", ", parts));
+
+        if (coordinates == null) {
+            return false;
+        }
+
+        oras.setLatitudine(coordinates[0]);
+        oras.setLongitudine(coordinates[1]);
+
+        return true;
+    }
+
+    // METODĂ NOUĂ: GEOCODAREA UNEI ADRESE INTRODUSE DE UTILIZATOR
+
+    public double[] geocodeAddress(String address) {
+
+        if (address == null || address.isBlank()) {
+            return null;
+        }
+
+        return searchCoordinates(address.trim());
+    }
+
+    private double[] searchCoordinates(String query) {
+
         try {
             String encodedQuery = URLEncoder.encode(
                     query,
                     StandardCharsets.UTF_8
             );
 
-            String url = "https://nominatim.openstreetmap.org/search"
-                    + "?format=jsonv2&limit=1&q=" + encodedQuery;
+            String url =
+                    "https://nominatim.openstreetmap.org/search"
+                            + "?format=jsonv2&limit=1&q="
+                            + encodedQuery;
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
@@ -79,22 +145,23 @@ public class GeocodingService {
             );
 
             if (response.statusCode() != 200) {
-                return false;
+                return null;
             }
 
-            JsonNode results = objectMapper.readTree(response.body());
+            JsonNode results =
+                    objectMapper.readTree(response.body());
 
             if (results == null ||
                     !results.isArray() ||
                     results.isEmpty()) {
-                return false;
+                return null;
             }
 
             JsonNode location = results.get(0);
 
             if (!location.hasNonNull("lat") ||
                     !location.hasNonNull("lon")) {
-                return false;
+                return null;
             }
 
             double latitude = location.get("lat").asDouble();
@@ -102,21 +169,18 @@ public class GeocodingService {
 
             if (latitude < -90 || latitude > 90 ||
                     longitude < -180 || longitude > 180) {
-                return false;
+                return null;
             }
 
-            atractie.setLatitudine(latitude);
-            atractie.setLongitudine(longitude);
-
-            return true;
+            return new double[]{latitude, longitude};
 
         } catch (Exception e) {
+
             System.err.println(
-                    "Eroare la identificarea adresei: "
-                            + e.getMessage()
+                    "Eroare la geocodare: " + e.getMessage()
             );
 
-            return false;
+            return null;
         }
     }
 }

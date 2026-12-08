@@ -32,6 +32,12 @@ public class Oras {
     @Column(name = "descriere")
     private String descriere;
 
+    @Column(name = "latitudine")
+    private Double latitudine;
+
+    @Column(name = "longitudine")
+    private Double longitudine;
+
     public Oras() {
     }
 
@@ -73,5 +79,21 @@ public class Oras {
 
     public void setDescriere(String descriere) {
         this.descriere = descriere;
+    }
+
+    public Double getLatitudine() {
+        return latitudine;
+    }
+
+    public void setLatitudine(Double latitudine) {
+        this.latitudine = latitudine;
+    }
+
+    public Double getLongitudine() {
+        return longitudine;
+    }
+
+    public void setLongitudine(Double longitudine) {
+        this.longitudine = longitudine;
     }
 }

@@ -7,6 +7,406 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formular recenzie | TravelGuide</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        /* PAGINA */
+        .review-form-page {
+            min-height: 100vh;
+            background: #f5f2e9;
+            color: #26342d;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* NAVIGATIE */
+        .reviews-navbar {
+            height: 78px;
+            padding: 0 9%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fffefa;
+            border-bottom: 1px solid #e8e5dc;
+        }
+
+        .reviews-navbar .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 29px;
+            font-weight: 700;
+            color: #263f35;
+            text-decoration: none;
+        }
+
+        .reviews-navbar .logo span {
+            color: #bd765b;
+        }
+
+        .reviews-navbar nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .reviews-navbar nav a {
+            color: #26342d;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color .2s;
+        }
+
+        .reviews-navbar nav a:hover {
+            color: #bd765b;
+        }
+
+        /* CONTINUT */
+        .review-form-container {
+            width: min(100% - 40px, 850px);
+            margin: 0 auto;
+            padding: 65px 0 85px;
+        }
+
+        .review-form-heading {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 38px;
+        }
+
+        .reviews-eyebrow {
+            color: #bd765b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 17px;
+        }
+
+        .review-form-heading h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 5vw, 52px);
+            line-height: 1.15;
+            font-weight: 500;
+            color: #263f35;
+            margin-bottom: 17px;
+        }
+
+        .review-form-heading > p:last-child {
+            color: #777e74;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        /* CARD */
+        .review-form-card {
+            background: #fffefa;
+            border: 1px solid #e6e2d8;
+            padding: 42px 48px;
+            box-shadow: 0 16px 45px rgba(38, 63, 53, .06);
+        }
+
+        /* INFORMATII AUTOR */
+        .review-author-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 25px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #e8e5dc;
+        }
+
+        .review-author-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ebe8de;
+            color: #bd765b;
+            border-radius: 50%;
+            font-size: 23px;
+        }
+
+        .review-author-info strong {
+            display: block;
+            color: #263f35;
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .review-author-info p {
+            color: #858b82;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* CAMPURI */
+        .review-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .review-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .review-input-group > label {
+            color: #263f35;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .review-input-group input[type="number"],
+        .review-input-group select,
+        .review-input-group textarea {
+            width: 100%;
+            min-height: 49px;
+            padding: 13px 15px;
+            border: 1px solid #deded4;
+            border-radius: 3px;
+            background: #fffefa;
+            color: #26342d;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border .2s, box-shadow .2s;
+        }
+
+        .review-input-group input:focus,
+        .review-input-group select:focus,
+        .review-input-group textarea:focus {
+            border-color: #526b59;
+            box-shadow: 0 0 0 3px rgba(82, 107, 89, .10);
+        }
+
+        .review-input-group textarea {
+            min-height: 155px;
+            resize: vertical;
+            line-height: 1.8;
+        }
+
+        .review-input-group textarea::placeholder,
+        .review-input-group input::placeholder {
+            color: #a1a49b;
+        }
+
+        .review-input-group small {
+            color: #858b82;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* NOTA */
+        .review-input-group input[type="number"] {
+            max-width: 180px;
+        }
+
+        /* FOTOGRAFII */
+        .photo-upload-area {
+            border: 1px dashed #b9c9bd;
+            border-radius: 4px;
+            padding: 30px 22px;
+            background: #f8f9f5;
+            text-align: center;
+            transition: border-color .2s, background .2s;
+        }
+
+        .photo-upload-area:hover {
+            border-color: #526b59;
+            background: #f2f6f1;
+        }
+
+        .photo-upload-area input {
+            display: none;
+        }
+
+        .photo-upload-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 23px;
+            background: #263f35;
+            color: white;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background .2s, transform .2s;
+        }
+
+        .photo-upload-label:hover {
+            background: #365748;
+            transform: translateY(-2px);
+        }
+
+        .photo-upload-area small {
+            display: block;
+            margin-top: 15px;
+            color: #777e74;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .photo-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 13px;
+            margin-top: 17px;
+        }
+
+        .photo-preview-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            background: white;
+            border: 1px solid #e3e9e4;
+        }
+
+        .photo-preview-item img {
+            display: block;
+            width: 100%;
+            height: 115px;
+            object-fit: cover;
+        }
+
+        .photo-preview-item span {
+            display: block;
+            padding: 8px;
+            font-size: 10px;
+            color: #52665a;
+            overflow-wrap: anywhere;
+        }
+
+        .remove-photo {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 50%;
+            background: #a93636;
+            color: white;
+            cursor: pointer;
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        .photo-count {
+            margin-top: 10px;
+            color: #777e74;
+            font-size: 11px;
+        }
+
+        /* BUTON PUBLICARE */
+        .review-form-submit {
+            width: 100%;
+            min-height: 53px;
+            padding: 0 22px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: none;
+            border-radius: 3px;
+            background: #263f35;
+            color: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+        .review-form-submit:hover {
+            background: #365748;
+            transform: translateY(-2px);
+        }
+
+        .review-form-submit span:last-child {
+            color: #e2b49c;
+            font-size: 21px;
+        }
+
+        /* INAPOI */
+        .review-form-back {
+            display: block;
+            width: fit-content;
+            margin: 27px auto 0;
+            color: #526b59;
+            font-size: 12px;
+            text-decoration: none;
+            transition: color .2s;
+        }
+
+        .review-form-back:hover {
+            color: #bd765b;
+        }
+
+        /* FOOTER */
+        .reviews-footer {
+            min-height: 105px;
+            padding: 25px 9%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: #1d332a;
+            color: rgba(255,255,255,.7);
+            font-size: 11px;
+        }
+
+        .reviews-footer .footer-logo {
+            color: white;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 650px) {
+            .reviews-navbar {
+                height: 70px;
+                padding: 0 6%;
+            }
+
+            .reviews-navbar nav {
+                gap: 15px;
+            }
+
+            .reviews-navbar nav a {
+                font-size: 11px;
+            }
+
+            .reviews-navbar .logo {
+                font-size: 23px;
+            }
+
+            .review-form-container {
+                padding: 45px 0 60px;
+            }
+
+            .review-form-card {
+                padding: 27px 20px;
+            }
+
+            .review-form-heading h1 {
+                font-size: 36px;
+            }
+
+            .reviews-footer {
+                flex-direction: column;
+                text-align: center;
+                padding: 25px 6%;
+            }
+
+            .photo-preview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
 </head>
 
 <body class="review-form-page">
@@ -50,6 +450,7 @@
         <form th:action="@{/recenzii/salveaza}"
               th:object="${recenzie}"
               method="post"
+              enctype="multipart/form-data"
               class="review-form">
 
             <input type="hidden" th:field="*{idRecenzie}">
@@ -91,7 +492,42 @@
                           placeholder="Ce ți-a plăcut? Ce ai recomanda altor vizitatori?"
                           required></textarea>
 
-                <small>Scrie câteva impresii care i-ar putea ajuta pe ceilalți călători.</small>
+                <small>
+                    Scrie câteva impresii care i-ar putea ajuta pe ceilalți călători.
+                </small>
+            </div>
+
+            <div class="review-input-group">
+                <label>Adaugă fotografii (opțional)</label>
+
+                <div class="photo-upload-area">
+
+                    <label for="fotografii" class="photo-upload-label">
+                        <span>＋</span>
+                        Selectează fotografii
+                    </label>
+
+                    <input type="file"
+                           id="fotografii"
+                           name="fotografii"
+                           accept="image/jpeg,image/png,image/gif,image/webp"
+                           multiple>
+
+                    <small>
+                        Poți selecta oricâte fotografii dorești.<br>
+                        Formate acceptate: JPG, PNG, GIF și WEBP.
+                        Maximum 10 MB pentru fiecare fotografie.
+                    </small>
+
+                </div>
+
+                <div id="previzualizare-fotografii"
+                     class="photo-preview-grid">
+                </div>
+
+                <p id="numar-fotografii" class="photo-count">
+                    Nu ai selectat nicio fotografie.
+                </p>
             </div>
 
             <button type="submit" class="review-form-submit">
@@ -117,6 +553,113 @@
     <span class="footer-logo">TravelGuide</span>
     <span>© 2026 TravelGuide. Descoperă locuri speciale.</span>
 </footer>
+
+<script>
+    const inputFotografii = document.getElementById("fotografii");
+    const previzualizare = document.getElementById("previzualizare-fotografii");
+    const numarFotografii = document.getElementById("numar-fotografii");
+
+    let fisiereSelectate = [];
+    let adresePrevizualizare = [];
+
+    inputFotografii.addEventListener("change", function () {
+        const fisiereNoi = Array.from(this.files);
+
+        for (const fisier of fisiereNoi) {
+
+            if (!fisier.type.startsWith("image/")) {
+                alert("Fișierul " + fisier.name + " nu este o imagine.");
+                continue;
+            }
+
+            if (fisier.size > 10 * 1024 * 1024) {
+                alert("Fotografia " + fisier.name + " depășește limita de 10 MB.");
+                continue;
+            }
+
+            const existaDeja = fisiereSelectate.some(
+                f => f.name === fisier.name
+                    && f.size === fisier.size
+                    && f.lastModified === fisier.lastModified
+            );
+
+            if (!existaDeja) {
+                fisiereSelectate.push(fisier);
+            }
+        }
+
+        actualizeazaPrevizualizarea();
+        actualizeazaInput();
+    });
+
+    function actualizeazaInput() {
+        const transfer = new DataTransfer();
+
+        fisiereSelectate.forEach(fisier => {
+            transfer.items.add(fisier);
+        });
+
+        inputFotografii.files = transfer.files;
+    }
+
+    function actualizeazaPrevizualizarea() {
+
+        adresePrevizualizare.forEach(url => URL.revokeObjectURL(url));
+        adresePrevizualizare = [];
+
+        previzualizare.innerHTML = "";
+
+        fisiereSelectate.forEach((fisier, index) => {
+
+            const container = document.createElement("div");
+            container.className = "photo-preview-item";
+
+            const imagine = document.createElement("img");
+            imagine.src = URL.createObjectURL(fisier);
+            imagine.alt = "Previzualizare fotografie";
+
+            adresePrevizualizare.push(imagine.src);
+
+            const nume = document.createElement("span");
+            nume.textContent = fisier.name;
+
+            const butonStergere = document.createElement("button");
+            butonStergere.type = "button";
+            butonStergere.className = "remove-photo";
+            butonStergere.textContent = "×";
+            butonStergere.title = "Elimină fotografia";
+            butonStergere.setAttribute("aria-label", "Elimină fotografia");
+
+            butonStergere.addEventListener("click", function () {
+                fisiereSelectate.splice(index, 1);
+                actualizeazaPrevizualizarea();
+                actualizeazaInput();
+            });
+
+            container.appendChild(imagine);
+            container.appendChild(nume);
+            container.appendChild(butonStergere);
+
+            previzualizare.appendChild(container);
+        });
+
+        numarFotografii.textContent = fisiereSelectate.length === 0
+            ? "Nu ai selectat nicio fotografie."
+            : "Fotografii selectate: " + fisiereSelectate.length;
+    }
+
+    document.querySelector(".review-form").addEventListener("submit", function (event) {
+
+        const depasite = fisiereSelectate.filter(
+            fisier => fisier.size > 10 * 1024 * 1024
+        );
+
+        if (depasite.length > 0) {
+            event.preventDefault();
+            alert("Una sau mai multe fotografii depășesc limita de 10 MB.");
+        }
+    });
+</script>
 
 </body>
 </html>
